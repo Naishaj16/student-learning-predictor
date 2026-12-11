@@ -1,0 +1,21 @@
+const express = require('express');
+const cors = require('cors');
+const healthRoutes = require('./routes/healthRoutes');
+
+const app = express();
+
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+    credentials: true,
+  })
+);
+app.use(express.json());
+
+app.use('/api', healthRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+module.exports = app;
