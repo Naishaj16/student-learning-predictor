@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const healthRoutes = require('./routes/healthRoutes');
+const authRoutes = require('./routes/authRoutes');
+const studentRoutes = require('./routes/studentRoutes');
 
 const app = express();
 
@@ -13,6 +15,8 @@ app.use(
 app.use(express.json());
 
 app.use('/api', healthRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/student', studentRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
