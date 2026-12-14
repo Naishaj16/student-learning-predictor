@@ -188,3 +188,18 @@ export const fetchStudentProgress = async (idToken: string): Promise<TopicProgre
   if (!res.ok) throw new Error(data.error || 'Failed to load learning progress');
   return data.topics;
 };
+
+export interface LearningPrediction {
+  available: boolean;
+  reason?: string;
+  risk_level?: 'Low' | 'Medium' | 'High';
+  confidence?: number;
+  recommendations?: string[];
+}
+
+export const fetchStudentPrediction = async (idToken: string): Promise<LearningPrediction> => {
+  const res = await fetch(`${API_URL}/student/prediction`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load prediction');
+  return data;
+};

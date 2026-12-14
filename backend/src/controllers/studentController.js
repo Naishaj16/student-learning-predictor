@@ -152,6 +152,44 @@ const getProgress = async (req, res) => {
   }
 };
 
+const getPrediction = async (req, res) => {
+  try {
+    const dashboard = await getStudentDashboard(req.user.id);
+    const { overallAverage, attendancePercentage, totalStudyHours } = dashboard.metrics;
+
+    if (overallAverage === null) {
+      return res.status(200).json({
+        available: false,
+        reason: 'No assessment records yet to generate a prediction.',
+      });
+    }
+
+    const mlUrl = process.env.ML_SERVICE_URL || 'http://localhost:8000';
+    const response = await fetch(`${mlUrl}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        avg_score: overallAverage,
+        attendance_pct: attendancePercentage ?? 0,
+        study_hours: totalStudyHours ?? 0,
+        flagged_topics: dashboard.topicsNeedingAttention.length,
+      }),
+    });
+
+    if (!response.ok) {
+      return res.status(502).json({ error: 'ML prediction service returned an error' });
+    }
+
+    const prediction = await response.json();
+    return res.status(200).json({ available: true, ...prediction });
+  } catch (error) {
+    console.error('Error generating prediction:', error.message);
+    return res.status(503).json({
+      error: 'ML prediction service is currently unavailable. Start ml-service on port 8000.',
+    });
+  }
+};
+
 module.exports = {
   getProfile,
   updateProfile,
@@ -163,4 +201,5 @@ module.exports = {
   getStudyLogs,
   createStudyLog,
   getProgress,
+  getPrediction,
 };

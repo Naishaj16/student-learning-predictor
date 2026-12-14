@@ -8,7 +8,11 @@ import { StudentDashboardLayout } from './layouts/StudentDashboardLayout';
 import { StudentOverviewPage } from './pages/student/StudentOverviewPage';
 import { StudentProfilePage } from './pages/student/StudentProfilePage';
 import { StudentSubjectsPage } from './pages/student/StudentSubjectsPage';
-import { StudentSectionPlaceholderPage } from './pages/student/StudentSectionPlaceholderPage';
+import { StudentPerformancePage } from './pages/student/StudentPerformancePage';
+import { StudentAttendancePage } from './pages/student/StudentAttendancePage';
+import { StudentStudyTrackerPage } from './pages/student/StudentStudyTrackerPage';
+import { StudentProgressPage } from './pages/student/StudentProgressPage';
+import { StudentRecommendationsPage } from './pages/student/StudentRecommendationsPage';
 import { TeacherDashboardPage } from './pages/teacher/TeacherDashboardPage';
 import { AdminDashboardPage } from './pages/admin/AdminDashboardPage';
 
@@ -122,10 +126,7 @@ export function App() {
             path="/dashboard/performance"
             element={
               <ProtectedStudentRoute>
-                <StudentSectionPlaceholderPage
-                  title="Academic Performance"
-                  description="Subject-wise marks, quiz scores, and assessment trends."
-                />
+                <StudentPerformancePage />
               </ProtectedStudentRoute>
             }
           />
@@ -133,10 +134,7 @@ export function App() {
             path="/dashboard/attendance"
             element={
               <ProtectedStudentRoute>
-                <StudentSectionPlaceholderPage
-                  title="Attendance"
-                  description="Course attendance records and session history."
-                />
+                <StudentAttendancePage />
               </ProtectedStudentRoute>
             }
           />
@@ -144,10 +142,7 @@ export function App() {
             path="/dashboard/study-tracker"
             element={
               <ProtectedStudentRoute>
-                <StudentSectionPlaceholderPage
-                  title="Study Tracker"
-                  description="Log and review your weekly study hours by subject."
-                />
+                <StudentStudyTrackerPage />
               </ProtectedStudentRoute>
             }
           />
@@ -155,10 +150,7 @@ export function App() {
             path="/dashboard/progress"
             element={
               <ProtectedStudentRoute>
-                <StudentSectionPlaceholderPage
-                  title="Learning Progress"
-                  description="Track topic completion across your enrolled subjects."
-                />
+                <StudentProgressPage />
               </ProtectedStudentRoute>
             }
           />
@@ -166,10 +158,7 @@ export function App() {
             path="/dashboard/recommendations"
             element={
               <ProtectedStudentRoute>
-                <StudentSectionPlaceholderPage
-                  title="Recommendations"
-                  description="Personalized study plans and topic focus suggestions."
-                />
+                <StudentRecommendationsPage />
               </ProtectedStudentRoute>
             }
           />

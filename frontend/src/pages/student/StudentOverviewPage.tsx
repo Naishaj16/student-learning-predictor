@@ -12,12 +12,15 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import {
   fetchStudentDashboard,
+  fetchStudentPrediction,
   type StudentDashboardData,
+  type LearningPrediction,
 } from '../../services/studentService';
 
 export function StudentOverviewPage() {
   const { firebaseUser } = useAuth();
   const [data, setData] = useState<StudentDashboardData | null>(null);
+  const [prediction, setPrediction] = useState<LearningPrediction | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,8 +30,14 @@ export function StudentOverviewPage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const dashboard = await fetchStudentDashboard(token);
-        if (active) setData(dashboard);
+        const [dashboard, pred] = await Promise.all([
+          fetchStudentDashboard(token),
+          fetchStudentPrediction(token).catch(() => null),
+        ]);
+        if (active) {
+          setData(dashboard);
+          setPrediction(pred);
+        }
       } catch (err) {
         if (active) setError((err as Error).message || 'Failed to load dashboard');
       } finally {
@@ -129,6 +138,40 @@ export function StudentOverviewPage() {
           );
         })}
       </div>
+
+      {/* AI Learning Difficulty Prediction */}
+      {prediction?.available && (
+        <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900">
+                AI Learning Difficulty Risk Assessment
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Based on your academic average, attendance, study hours, and flagged topics.
+              </p>
+            </div>
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                prediction.risk_level === 'High'
+                  ? 'bg-red-100 text-red-700'
+                  : prediction.risk_level === 'Medium'
+                    ? 'bg-amber-100 text-amber-800'
+                    : 'bg-emerald-100 text-emerald-700'
+              }`}
+            >
+              {prediction.risk_level} Risk ({prediction.confidence}% confidence)
+            </span>
+          </div>
+          {prediction.recommendations && prediction.recommendations.length > 0 && (
+            <ul className="mt-3 space-y-1 text-xs text-slate-700">
+              {prediction.recommendations.map((rec) => (
+                <li key={rec}>• {rec}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {/* Main Grid */}
       <div className="grid gap-6 lg:grid-cols-2">
