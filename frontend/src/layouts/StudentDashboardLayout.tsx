@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  BookOpen,
   LayoutDashboard,
   User,
   BookMarked,
@@ -61,10 +60,18 @@ export function StudentDashboardLayout({ children }: { children: ReactNode }) {
       >
         <div className="flex h-16 items-center justify-between border-b border-slate-200 px-5">
           <Link to="/" className="flex items-center gap-2.5 text-slate-900">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <BookOpen className="h-4 w-4" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#4F46E5] text-white">
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M6 11V16.5C6 18.433 8.68629 20 12 20C15.3137 20 18 18.433 18 16.5V11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
             </div>
-            <span className="text-base font-semibold tracking-tight">LearnWise AI</span>
+            <div className="flex flex-col">
+              <span className="text-[15px] font-semibold leading-tight tracking-tight text-slate-900">
+                LearnWise AI
+              </span>
+              <span className="text-[11px] font-medium text-slate-500">Student Portal</span>
+            </div>
           </Link>
           <button
             type="button"

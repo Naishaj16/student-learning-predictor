@@ -1,0 +1,525 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard (Overview) — LearnWise AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#3730A3',
+        'secondary': '#EFF6FF',
+        'on-secondary': '#1E3A8A',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'success': '#059669',
+        'on-success': '#1C1C1C',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'warning-border': '#FDE68A',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar Navigation -->
+    <aside class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant min-h-[1024px] flex flex-col justify-between p-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Brand Mark -->
+        <a href="StudentDashboard.html" class="flex items-center gap-2.5 px-2 py-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M6 11V16.5C6 18.433 8.68629 20 12 20C15.3137 20 18 18.433 18 16.5V11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-tight">LearnWise AI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Student Portal</span>
+          </div>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="StudentDashboard.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+          </a>
+          <a href="../student-profile-subjects/StudentProfileAndSubjects.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Profile</span>
+          </a>
+          <a href="../student-profile-subjects/StudentProfileAndSubjects.html#enrolled-subjects" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Subjects</span>
+          </a>
+          <a href="#subject-performance" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Academic Performance</span>
+          </a>
+          <a href="#kpi-summary" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="#kpi-summary" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Study Tracker</span>
+          </a>
+          <a href="#learning-progress" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Learning Progress</span>
+          </a>
+          <a href="#topics-attention" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Recommendations</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Logout -->
+      <div class="pt-4 border-t border-outline-variant">
+        <a href="../login-signup/LoginSignUp.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header -->
+      <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3">
+          <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Welcome back, Maya Lin</h1>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Notification Bell -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2.5 inline-block w-2 h-2 rounded-full bg-primary"></span>
+          </button>
+
+          <!-- Profile Dropdown -->
+          <button type="button" aria-label="Open profile menu" class="inline-flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">ML</span>
+            </span>
+            <div class="flex flex-col items-start text-left">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface leading-tight">Maya Lin</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-tight">Semester 5</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-outline" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Dashboard Area -->
+      <main class="flex-1 p-8 max-w-[1280px] w-full mx-auto flex flex-col gap-6">
+
+        <!-- 4 KPI Cards -->
+        <section id="kpi-summary" aria-label="Key performance indicators" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+          <!-- KPI 1: Overall Academic Average -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm flex flex-col justify-between gap-3 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Overall Academic Average</span>
+              <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">school</span>
+              </div>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">86.4%</span>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+2.1%</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Compared to last month</p>
+          </article>
+
+          <!-- KPI 2: Attendance % -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm flex flex-col justify-between gap-3 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Attendance %</span>
+              <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_available</span>
+              </div>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">94.2%</span>
+              <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success-container text-on-success-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">On Track</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-outline tabular-nums">34 of 36 sessions attended</p>
+          </article>
+
+          <!-- KPI 3: Total Study Hours -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm flex flex-col justify-between gap-3 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Study Hours</span>
+              <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">schedule</span>
+              </div>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">42.5 hrs</span>
+              <span data-component-id="badge-info" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+4.5 hrs</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-outline">Logged across 5 subjects</p>
+          </article>
+
+          <!-- KPI 4: Completed Topics -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm flex flex-col justify-between gap-3 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Completed Topics</span>
+              <div class="w-9 h-9 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">task_alt</span>
+              </div>
+            </header>
+            <div class="flex items-baseline justify-between gap-2">
+              <span data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">28 / 34</span>
+              <span data-component-id="badge-info" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">82%</span>
+              </span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-outline">6 topics remaining this term</p>
+          </article>
+        </section>
+
+        <!-- Middle Row: Subject-wise Performance Bar Chart + Topics Needing Attention -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Subject-wise Performance Bar Chart -->
+          <article id="subject-performance" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-md p-6 shadow-sm flex flex-col justify-between gap-6 h-full">
+            <header class="flex items-start justify-between gap-4">
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Subject-wise Performance</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Current semester assessment average across enrolled courses</p>
+              </div>
+              <span data-component-id="badge-info" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shrink-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Fall 2026</span>
+              </span>
+            </header>
+
+            <!-- Bar Chart -->
+            <div class="flex flex-col gap-4" role="img" aria-label="Bar chart showing subject averages: Software Engineering 92%, Data Structures 91%, Database Systems 88%, Computer Networks 85%, Linear Algebra 74%">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Software Engineering <span class="font-mono text-mono-sm text-outline">CS-312</span></span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">92%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 92%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Data Structures &amp; Algorithms <span class="font-mono text-mono-sm text-outline">CS-301</span></span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">91%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 91%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Database Systems <span class="font-mono text-mono-sm text-outline">CS-304</span></span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">88%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 88%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Computer Networks <span class="font-mono text-mono-sm text-outline">CS-308</span></span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums">85%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 85%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Linear Algebra <span class="font-mono text-mono-sm text-outline">MATH-204</span></span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-warning-container tabular-nums">74%</span>
+                </div>
+                <div class="w-full h-3 rounded-full bg-warning-container overflow-hidden">
+                  <div class="h-full rounded-full bg-warning" style="width: 74%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="flex items-center justify-between pt-3 border-t border-outline-variant">
+              <div class="flex items-center gap-4">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-primary"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Target Met (≥80%)</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full bg-warning"></span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Needs Review (&lt;80%)</span>
+                </span>
+              </div>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-outline tabular-nums">Avg: 86.4%</span>
+            </footer>
+          </article>
+
+          <!-- Topics Needing Attention (Soft Amber Highlights) -->
+          <article id="topics-attention" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="lg:col-span-5 bg-warning-container border border-warning-border rounded-md p-6 shadow-sm flex flex-col justify-between gap-4 h-full">
+            <header class="flex items-start justify-between gap-3">
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-warning-container">Topics Needing Attention</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container">AI-predicted difficulty areas from recent quizzes</p>
+              </div>
+              <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-warning-container border border-warning-border shrink-0">
+                <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">3 Flagged</span>
+              </span>
+            </header>
+
+            <div class="flex flex-col gap-3">
+              <div class="bg-surface-container-lowest border border-warning-border rounded p-3.5 flex items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Eigenvalues &amp; Eigenvectors</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Linear Algebra • 64% quiz accuracy</span>
+                </div>
+                <span class="material-symbols-outlined text-on-warning-container text-[20px] shrink-0" aria-hidden="true">warning</span>
+              </div>
+
+              <div class="bg-surface-container-lowest border border-warning-border rounded p-3.5 flex items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Dynamic Programming</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Data Structures • 68% practice score</span>
+                </div>
+                <span class="material-symbols-outlined text-on-warning-container text-[20px] shrink-0" aria-hidden="true">warning</span>
+              </div>
+
+              <div class="bg-surface-container-lowest border border-warning-border rounded p-3.5 flex items-center justify-between gap-3">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">TCP Congestion Control</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Computer Networks • 71% lab score</span>
+                </div>
+                <span class="material-symbols-outlined text-on-warning-container text-[20px] shrink-0" aria-hidden="true">warning</span>
+              </div>
+            </div>
+
+            <footer>
+              <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container-lowest text-on-warning-container border border-warning-border hover:bg-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Review AI study plan</span>
+              </button>
+            </footer>
+          </article>
+        </section>
+
+        <!-- Bottom Row: Recent Assessment Results + Learning Progress Bars -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Recent Assessment Results List -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-md p-6 shadow-sm flex flex-col gap-4 h-full">
+            <header class="flex items-center justify-between gap-2">
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Recent Assessment Results</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Latest graded quizzes, labs, and midterms</p>
+              </div>
+            </header>
+
+            <div class="divide-y divide-outline-variant">
+              <div class="py-3.5 flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Graph Traversal &amp; Shortest Paths Quiz</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Data Structures • Dec 12, 2026</span>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">92 / 100</span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Strong</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Matrix Diagonalization Problem Set</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Linear Algebra • Dec 10, 2026</span>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-warning-container tabular-nums">64 / 100</span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-warning-border">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Review</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Query Optimization Lab 4</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Database Systems • Dec 08, 2026</span>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">89 / 100</span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Strong</span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="py-3.5 flex items-center justify-between gap-4">
+                <div class="flex flex-col gap-0.5">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Agile Architecture Sprint Review</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Software Engineering • Dec 05, 2026</span>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tabular-nums">94 / 100</span>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Strong</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Learning Progress Bars -->
+          <article id="learning-progress" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-md p-6 shadow-sm flex flex-col justify-between gap-5 h-full">
+            <header>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Learning Progress</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Syllabus completion by subject</p>
+            </header>
+
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Software Engineering</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">8 / 9 topics (89%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 89%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Data Structures &amp; Algorithms</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">7 / 8 topics (88%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 88%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Database Systems</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant tabular-nums">6 / 7 topics (86%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-surface-container-low overflow-hidden">
+                  <div class="h-full rounded-full bg-primary" style="width: 86%;"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Linear Algebra</span>
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-on-warning-container tabular-nums">4 / 6 topics (67%)</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-warning-container overflow-hidden">
+                  <div class="h-full rounded-full bg-warning" style="width: 67%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="pt-3 border-t border-outline-variant flex items-center justify-between">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Projected term finish</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container bg-primary-container px-2.5 py-1 rounded-full">On schedule</span>
+            </footer>
+          </article>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

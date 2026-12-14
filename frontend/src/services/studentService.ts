@@ -107,3 +107,84 @@ export const addStudentSubject = async (
   if (!res.ok) throw new Error(data.error || 'Failed to add subject');
   return data.subjects;
 };
+
+export interface AssessmentRecord {
+  id: number;
+  title: string;
+  score: number;
+  maxScore: number;
+  percentage: number;
+  assessedAt: string;
+  subjectCode: string;
+  subjectName: string;
+}
+
+export interface AttendanceRecord {
+  id: number;
+  subjectCode: string;
+  subjectName: string;
+  attendedClasses: number;
+  totalClasses: number;
+  percentage: number;
+}
+
+export interface StudyLogRecord {
+  id: number;
+  hours: number;
+  loggedAt: string;
+  subjectId: number;
+  subjectCode: string;
+  subjectName: string;
+}
+
+export interface TopicProgressRecord {
+  id: number;
+  topicName: string;
+  progressPercent: number;
+  needsAttention: boolean;
+  attentionReason: string | null;
+  subjectCode: string;
+  subjectName: string;
+}
+
+export const fetchStudentPerformance = async (idToken: string): Promise<AssessmentRecord[]> => {
+  const res = await fetch(`${API_URL}/student/performance`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load performance');
+  return data.assessments;
+};
+
+export const fetchStudentAttendance = async (idToken: string): Promise<AttendanceRecord[]> => {
+  const res = await fetch(`${API_URL}/student/attendance`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load attendance');
+  return data.attendance;
+};
+
+export const fetchStudentStudyLogs = async (idToken: string): Promise<StudyLogRecord[]> => {
+  const res = await fetch(`${API_URL}/student/study-logs`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load study logs');
+  return data.studyLogs;
+};
+
+export const createStudentStudyLog = async (
+  idToken: string,
+  payload: { subjectId: number; hours: number; loggedAt?: string }
+): Promise<StudyLogRecord[]> => {
+  const res = await fetch(`${API_URL}/student/study-logs`, {
+    method: 'POST',
+    headers: authHeaders(idToken),
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to log study hours');
+  return data.studyLogs;
+};
+
+export const fetchStudentProgress = async (idToken: string): Promise<TopicProgressRecord[]> => {
+  const res = await fetch(`${API_URL}/student/progress`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load learning progress');
+  return data.topics;
+};

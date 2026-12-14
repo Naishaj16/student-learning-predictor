@@ -5,6 +5,11 @@ const {
   getDashboard,
   getSubjects,
   addSubject,
+  getPerformance,
+  getAttendance,
+  getStudyLogs,
+  createStudyLog,
+  getProgress,
 } = require('../controllers/studentController');
 const {
   verifyFirebaseToken,
@@ -22,5 +27,10 @@ router.put('/profile', updateProfile);
 router.get('/dashboard', getDashboard);
 router.get('/subjects', getSubjects);
 router.post('/subjects', addSubject);
+router.get('/performance', getPerformance);
+router.get('/attendance', getAttendance);
+router.get('/study-logs', getStudyLogs);
+router.post('/study-logs', createStudyLog);
+router.get('/progress', getProgress);
 
 module.exports = router;

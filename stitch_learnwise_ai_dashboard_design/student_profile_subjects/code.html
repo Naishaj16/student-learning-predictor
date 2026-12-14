@@ -1,0 +1,373 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Profile &amp; Subjects — LearnWise AI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#4F46E5',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#4338CA',
+        'primary-container': '#EFF6FF',
+        'on-primary-container': '#3730A3',
+        'secondary': '#EFF6FF',
+        'on-secondary': '#1E3A8A',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#E2E8F0',
+        'success': '#059669',
+        'on-success': '#1C1C1C',
+        'success-container': '#ECFDF5',
+        'on-success-container': '#065F46',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'warning-container': '#FFFBEB',
+        'on-warning-container': '#92400E',
+        'warning-border': '#FDE68A',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEF2F2',
+        'on-error-container': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Left Sidebar Navigation (Identical Shell) -->
+    <aside class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant min-h-[1024px] flex flex-col justify-between p-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6">
+        <!-- Brand Mark -->
+        <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-2.5 px-2 py-1 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+          <div class="w-8 h-8 rounded bg-primary flex items-center justify-center text-on-primary shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M6 11V16.5C6 18.433 8.68629 20 12 20C15.3137 20 18 18.433 18 16.5V11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface leading-tight">LearnWise AI</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline">Student Portal</span>
+          </div>
+        </a>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Overview</span>
+          </a>
+          <a href="StudentProfileAndSubjects.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-container text-on-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">person</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Profile</span>
+          </a>
+          <a href="#enrolled-subjects" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">My Subjects</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html#subject-performance" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Academic Performance</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html#kpi-summary" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">event_available</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Attendance</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html#kpi-summary" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">schedule</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Study Tracker</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html#learning-progress" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Learning Progress</span>
+          </a>
+          <a href="../student-dashboard/StudentDashboard.html#topics-attention" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">lightbulb</span>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Recommendations</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Bottom Logout -->
+      <div class="pt-4 border-t border-outline-variant">
+        <a href="../login-signup/LoginSignUp.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-error-container hover:text-on-error-container transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Logout</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header (Identical Shell) -->
+      <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between gap-4 shrink-0">
+        <div class="flex items-center gap-3">
+          <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Welcome back, Maya Lin</span>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <!-- Notification Bell -->
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container-lowest text-on-surface-variant border border-outline-variant hover:bg-surface-container-low hover:text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Unread notifications" class="absolute top-2 right-2.5 inline-block w-2 h-2 rounded-full bg-primary"></span>
+          </button>
+
+          <!-- Profile Dropdown -->
+          <button type="button" aria-label="Open profile menu" class="inline-flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant hover:bg-surface-container-low transition-colors duration-state-change">
+            <span class="w-7 h-7 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md">ML</span>
+            </span>
+            <div class="flex flex-col items-start text-left">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface leading-tight">Maya Lin</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-outline leading-tight">Semester 5</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-outline" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Profile & Subjects Area -->
+      <main class="flex-1 p-8 max-w-[1280px] w-full mx-auto flex flex-col gap-6">
+
+        <div class="flex flex-col gap-1">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Student Profile &amp; Subjects</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Review your academic registration details and enrolled courses for the current semester.</p>
+        </div>
+
+        <!-- Two-Column Student Profile Form -->
+        <section aria-label="Student profile information" class="bg-surface-container-lowest border border-outline-variant rounded-md p-6 shadow-sm flex flex-col gap-6">
+          <header class="flex items-center justify-between gap-4 pb-4 border-b border-outline-variant">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                <span data-design-text-token="headline-sm" class="font-headline text-headline-sm">ML</span>
+              </div>
+              <div>
+                <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Maya Lin</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">B.S. in Computer Science • Fall 2026</p>
+              </div>
+            </div>
+            <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Active Enrollment</span>
+            </span>
+          </header>
+
+          <form class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Full Name -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Full Name</span>
+              <input type="text" value="Maya Lin" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+            </label>
+
+            <!-- Read-only Email -->
+            <label data-component-id="input-field-readonly" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Email</span>
+              <div class="relative flex items-center">
+                <input type="email" value="maya.lin@northbridge.edu" readonly class="w-full rounded border border-outline-variant bg-surface-container-low px-3.5 pr-10 py-2.5 text-body-md text-on-surface-variant cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="material-symbols-outlined text-outline text-[18px] absolute right-3.5 pointer-events-none" aria-hidden="true">lock</span>
+              </div>
+            </label>
+
+            <!-- Student ID -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Student ID</span>
+              <input type="text" value="LW-2026-0842" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 font-mono text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+            </label>
+
+            <!-- Department -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Department</span>
+              <input type="text" value="Computer Science &amp; Engineering" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+            </label>
+
+            <!-- Course -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Course</span>
+              <input type="text" value="B.S. in Computer Science" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+            </label>
+
+            <!-- Semester -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Semester</span>
+              <input type="text" value="Semester 5" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+            </label>
+
+            <!-- Academic Year -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Academic Year</span>
+              <input type="text" value="2026–2027" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+            </label>
+
+            <!-- Institution -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Institution</span>
+              <input type="text" value="Northbridge Institute of Technology" class="w-full rounded border border-outline-variant bg-surface-container-lowest px-3.5 py-2.5 text-body-md text-on-surface focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none transition-colors duration-state-change">
+            </label>
+
+            <div class="md:col-span-2 pt-2 flex items-center justify-end gap-3 border-t border-outline-variant">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Discard changes</span>
+              </button>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Save profile</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Enrolled Subjects Tag / Card Grid -->
+        <section id="enrolled-subjects" aria-label="Enrolled subjects" class="bg-surface-container-lowest border border-outline-variant rounded-md p-6 shadow-sm flex flex-col gap-5">
+          <header class="flex items-center justify-between gap-4">
+            <div>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Enrolled Subjects</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Courses tracked by LearnWise AI for learning difficulty predictions</p>
+            </div>
+            <span data-component-id="badge-info" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container shrink-0">
+              <span data-design-text-token="label-md" class="font-label text-label-md tabular-nums">5 Courses • 18 Credits</span>
+            </span>
+          </header>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
+            <!-- Subject 1 -->
+            <a href="../student-dashboard/StudentDashboard.html#subject-performance" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change flex flex-col justify-between gap-3 h-full">
+              <header class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-2.5 py-0.5 rounded-full">CS-301</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">On Track</span>
+                </span>
+              </header>
+              <div class="flex flex-col gap-1">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Data Structures &amp; Algorithms</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dr. Elena Rostova • 4 Credits</p>
+              </div>
+            </a>
+
+            <!-- Subject 2 -->
+            <a href="../student-dashboard/StudentDashboard.html#topics-attention" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change flex flex-col justify-between gap-3 h-full">
+              <header class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-2.5 py-0.5 rounded-full">MATH-204</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container border border-warning-border">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">Needs Attention</span>
+                </span>
+              </header>
+              <div class="flex flex-col gap-1">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Linear Algebra</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Prof. Marcus Vance • 3 Credits</p>
+              </div>
+            </a>
+
+            <!-- Subject 3 -->
+            <a href="../student-dashboard/StudentDashboard.html#subject-performance" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change flex flex-col justify-between gap-3 h-full">
+              <header class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-2.5 py-0.5 rounded-full">CS-304</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">On Track</span>
+                </span>
+              </header>
+              <div class="flex flex-col gap-1">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Database Systems</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dr. Priya Nair • 4 Credits</p>
+              </div>
+            </a>
+
+            <!-- Subject 4 -->
+            <a href="../student-dashboard/StudentDashboard.html#subject-performance" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change flex flex-col justify-between gap-3 h-full">
+              <header class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-2.5 py-0.5 rounded-full">CS-308</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">On Track</span>
+                </span>
+              </header>
+              <div class="flex flex-col gap-1">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Computer Networks</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Prof. Daniel Kim • 4 Credits</p>
+              </div>
+            </a>
+
+            <!-- Subject 5 -->
+            <a href="../student-dashboard/StudentDashboard.html#subject-performance" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 shadow-sm hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary transition-colors duration-state-change flex flex-col justify-between gap-3 h-full">
+              <header class="flex items-center justify-between gap-2">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-container bg-primary-container px-2.5 py-0.5 rounded-full">CS-312</span>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-success-container text-on-success-container">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm">On Track</span>
+                </span>
+              </header>
+              <div class="flex flex-col gap-1">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Software Engineering</h3>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Dr. Hannah Brooks • 3 Credits</p>
+              </div>
+            </a>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

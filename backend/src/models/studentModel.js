@@ -219,10 +219,112 @@ const getStudentDashboard = async (userId) => {
   };
 };
 
+
+
+const getStudentAssessments = async (userId) => {
+  const { rows } = await pool.query(
+    `SELECT a.id, a.title, a.score, a.max_score, a.assessed_at,
+            s.code AS subject_code, s.name AS subject_name
+     FROM assessments a
+     JOIN subjects s ON s.id = a.subject_id
+     WHERE a.student_id = $1
+     ORDER BY a.assessed_at DESC, a.id DESC`,
+    [userId]
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    title: r.title,
+    score: Number(r.score),
+    maxScore: Number(r.max_score),
+    percentage: Math.round((Number(r.score) / Number(r.max_score)) * 1000) / 10,
+    assessedAt: r.assessed_at,
+    subjectCode: r.subject_code,
+    subjectName: r.subject_name,
+  }));
+};
+
+const getStudentAttendance = async (userId) => {
+  const { rows } = await pool.query(
+    `SELECT ar.id, ar.attended_classes, ar.total_classes,
+            s.code AS subject_code, s.name AS subject_name
+     FROM attendance_records ar
+     JOIN subjects s ON s.id = ar.subject_id
+     WHERE ar.student_id = $1
+     ORDER BY s.name ASC`,
+    [userId]
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    subjectCode: r.subject_code,
+    subjectName: r.subject_name,
+    attendedClasses: Number(r.attended_classes),
+    totalClasses: Number(r.total_classes),
+    percentage:
+      Number(r.total_classes) > 0
+        ? Math.round((Number(r.attended_classes) / Number(r.total_classes)) * 1000) / 10
+        : 0,
+  }));
+};
+
+const getStudentStudyLogs = async (userId) => {
+  const { rows } = await pool.query(
+    `SELECT sl.id, sl.hours, sl.logged_at,
+            s.id AS subject_id, s.code AS subject_code, s.name AS subject_name
+     FROM study_logs sl
+     JOIN subjects s ON s.id = sl.subject_id
+     WHERE sl.student_id = $1
+     ORDER BY sl.logged_at DESC, sl.id DESC`,
+    [userId]
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    hours: Number(r.hours),
+    loggedAt: r.logged_at,
+    subjectId: r.subject_id,
+    subjectCode: r.subject_code,
+    subjectName: r.subject_name,
+  }));
+};
+
+const addStudentStudyLog = async (userId, { subjectId, hours, loggedAt }) => {
+  await pool.query(
+    `INSERT INTO study_logs (student_id, subject_id, hours, logged_at)
+     VALUES ($1, $2, $3, COALESCE($4::date, CURRENT_DATE))`,
+    [userId, Number(subjectId), Number(hours), loggedAt || null]
+  );
+  return getStudentStudyLogs(userId);
+};
+
+const getStudentTopicProgress = async (userId) => {
+  const { rows } = await pool.query(
+    `SELECT tp.id, tp.topic_name, tp.progress_percent, tp.needs_attention, tp.attention_reason,
+            s.code AS subject_code, s.name AS subject_name
+     FROM topic_progress tp
+     JOIN subjects s ON s.id = tp.subject_id
+     WHERE tp.student_id = $1
+     ORDER BY tp.needs_attention DESC, tp.progress_percent ASC`,
+    [userId]
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    topicName: r.topic_name,
+    progressPercent: Number(r.progress_percent),
+    needsAttention: Boolean(r.needs_attention),
+    attentionReason: r.attention_reason,
+    subjectCode: r.subject_code,
+    subjectName: r.subject_name,
+  }));
+};
+
 module.exports = {
   getOrCreateStudentProfile,
   updateStudentProfile,
   getStudentSubjects,
   enrollStudentSubject,
   getStudentDashboard,
+  getStudentAssessments,
+  getStudentAttendance,
+  getStudentStudyLogs,
+  addStudentStudyLog,
+  getStudentTopicProgress,
 };

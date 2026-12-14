@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BookOpen, AlertCircle } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { useAuth, formatFirebaseAuthError } from '../context/AuthContext';
 import { isFirebaseConfigured } from '../config/firebase';
 
@@ -41,20 +41,36 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-md">
-        <Link to="/" className="flex items-center justify-center gap-2.5 text-slate-900">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <BookOpen className="h-5 w-5" />
-          </div>
-          <span className="text-lg font-semibold tracking-tight">LearnWise AI</span>
-        </Link>
-
-        <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-          <h1 className="text-xl font-semibold text-slate-900">Sign in to your account</h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Access your learning insights and progress tracking.
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] p-6">
+      <div className="w-full max-w-[420px] rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Link to="/" className="flex items-center gap-2.5 text-slate-900">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#4F46E5] text-white">
+              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M6 11V16.5C6 18.433 8.68629 20 12 20C15.3137 20 18 18.433 18 16.5V11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <span className="text-xl font-semibold tracking-tight text-slate-900">LearnWise AI</span>
+          </Link>
+          <p className="text-[13px] leading-5 text-slate-600">
+            Understand learning. Identify challenges. Help every student grow.
           </p>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
+          <span className="rounded-md bg-white py-1.5 text-center text-sm font-medium text-slate-900 shadow-2xs">
+            Sign In
+          </span>
+          <Link
+            to="/get-started"
+            className="rounded-md py-1.5 text-center text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Sign Up
+          </Link>
+        </div>
+
+        <div>
 
           {!isFirebaseConfigured && (
             <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">

@@ -4,6 +4,11 @@ const {
   getStudentSubjects,
   enrollStudentSubject,
   getStudentDashboard,
+  getStudentAssessments,
+  getStudentAttendance,
+  getStudentStudyLogs,
+  addStudentStudyLog,
+  getStudentTopicProgress,
 } = require('../models/studentModel');
 
 const getProfile = async (req, res) => {
@@ -89,10 +94,73 @@ const addSubject = async (req, res) => {
   }
 };
 
+const getPerformance = async (req, res) => {
+  try {
+    const assessments = await getStudentAssessments(req.user.id);
+    return res.status(200).json({ assessments });
+  } catch (error) {
+    console.error('Error fetching assessments:', error.message);
+    return res.status(500).json({ error: 'Failed to load academic performance' });
+  }
+};
+
+const getAttendance = async (req, res) => {
+  try {
+    const attendance = await getStudentAttendance(req.user.id);
+    return res.status(200).json({ attendance });
+  } catch (error) {
+    console.error('Error fetching attendance:', error.message);
+    return res.status(500).json({ error: 'Failed to load attendance' });
+  }
+};
+
+const getStudyLogs = async (req, res) => {
+  try {
+    const studyLogs = await getStudentStudyLogs(req.user.id);
+    return res.status(200).json({ studyLogs });
+  } catch (error) {
+    console.error('Error fetching study logs:', error.message);
+    return res.status(500).json({ error: 'Failed to load study logs' });
+  }
+};
+
+const createStudyLog = async (req, res) => {
+  try {
+    const { subjectId, hours, loggedAt } = req.body || {};
+    if (!subjectId || !Number.isInteger(Number(subjectId))) {
+      return res.status(400).json({ error: 'Valid subjectId is required' });
+    }
+    if (hours === undefined || Number(hours) <= 0 || Number(hours) > 24) {
+      return res.status(400).json({ error: 'Hours must be between 0 and 24' });
+    }
+
+    const studyLogs = await addStudentStudyLog(req.user.id, { subjectId, hours, loggedAt });
+    return res.status(201).json({ studyLogs });
+  } catch (error) {
+    console.error('Error creating study log:', error.message);
+    return res.status(500).json({ error: 'Failed to log study hours' });
+  }
+};
+
+const getProgress = async (req, res) => {
+  try {
+    const topics = await getStudentTopicProgress(req.user.id);
+    return res.status(200).json({ topics });
+  } catch (error) {
+    console.error('Error fetching topic progress:', error.message);
+    return res.status(500).json({ error: 'Failed to load learning progress' });
+  }
+};
+
 module.exports = {
   getProfile,
   updateProfile,
   getDashboard,
   getSubjects,
   addSubject,
+  getPerformance,
+  getAttendance,
+  getStudyLogs,
+  createStudyLog,
+  getProgress,
 };
