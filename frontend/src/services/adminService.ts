@@ -27,3 +27,12 @@ export const approveTeacherAccount = async (idToken: string, userId: number): Pr
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Failed to approve teacher');
 };
+
+export const fetchAllUsers = async (idToken: string): Promise<PendingTeacher[]> => {
+  const res = await fetch(`${API_URL}/admin/users`, {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load users');
+  return data.users;
+};

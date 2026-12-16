@@ -15,6 +15,15 @@ const syncUser = async (req, res) => {
 
     const authProvider = firebase?.sign_in_provider || 'password';
     const requestedTeacherOnboarding = Boolean(req.body?.requestedTeacherOnboarding);
+    const requestedRole = req.body?.requestedRole;
+    const adminCode = req.body?.adminCode;
+
+    if (requestedRole === 'admin') {
+      const expectedCode = process.env.ADMIN_ACCESS_CODE;
+      if (!expectedCode || adminCode !== expectedCode) {
+        return res.status(403).json({ error: 'Invalid admin passcode' });
+      }
+    }
 
     const { user, isNew } = await findOrCreateUser({
       firebaseUid: uid,
@@ -22,6 +31,7 @@ const syncUser = async (req, res) => {
       email,
       authProvider,
       requestedTeacherOnboarding,
+      requestedRole,
     });
 
     return res.status(isNew ? 201 : 200).json({

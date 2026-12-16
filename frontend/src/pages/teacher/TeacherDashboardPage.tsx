@@ -1,14 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Users, BarChart3, AlertCircle, LogOut } from 'lucide-react';
+import { BookOpen, Users, BarChart3, AlertCircle, LogOut, Plus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { fetchTeacherDashboard, type TeacherDashboardData } from '../../services/teacherService';
+import {
+  fetchTeacherDashboard,
+  fetchTeacherSubjects,
+  recordStudentAssessment,
+  type TeacherDashboardData,
+  type TeacherSubjectOption,
+} from '../../services/teacherService';
 
 export function TeacherDashboardPage() {
   const { firebaseUser, userProfile, logout } = useAuth();
   const [data, setData] = useState<TeacherDashboardData | null>(null);
+  const [subjects, setSubjects] = useState<TeacherSubjectOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const [studentId, setStudentId] = useState('');
+  const [subjectId, setSubjectId] = useState('');
+  const [title, setTitle] = useState('');
+  const [score, setScore] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -16,8 +29,15 @@ export function TeacherDashboardPage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const result = await fetchTeacherDashboard(token);
-        if (active) setData(result);
+        const [result, subList] = await Promise.all([
+          fetchTeacherDashboard(token),
+          fetchTeacherSubjects(token),
+        ]);
+        if (!active) return;
+        setData(result);
+        setSubjects(subList);
+        if (result.students.length > 0) setStudentId(String(result.students[0].id));
+        if (subList.length > 0) setSubjectId(String(subList[0].id));
       } catch (err) {
         if (active) setError((err as Error).message || 'Failed to load teacher dashboard');
       } finally {
@@ -29,6 +49,29 @@ export function TeacherDashboardPage() {
       active = false;
     };
   }, [firebaseUser]);
+
+  const handleRecordAssessment = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!firebaseUser || !studentId || !subjectId) return;
+    setError(null);
+    setSaving(true);
+    try {
+      const token = await firebaseUser.getIdToken();
+      const updated = await recordStudentAssessment(token, {
+        studentId: Number(studentId),
+        subjectId: Number(subjectId),
+        title,
+        score: Number(score),
+      });
+      setData(updated);
+      setTitle('');
+      setScore('');
+    } catch (err) {
+      setError((err as Error).message || 'Failed to record assessment');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -110,6 +153,66 @@ export function TeacherDashboardPage() {
                 </p>
               </div>
             </div>
+
+            {/* Record Assessment Form */}
+            {data.students.length > 0 && subjects.length > 0 && (
+              <form
+                onSubmit={handleRecordAssessment}
+                className="rounded-xl border border-slate-200 bg-white p-6"
+              >
+                <h2 className="text-base font-semibold text-slate-900">Record Assessment Score</h2>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                  <select
+                    value={studentId}
+                    onChange={(e) => setStudentId(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    {data.students.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={subjectId}
+                    onChange={(e) => setSubjectId(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    {subjects.map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.code} — {sub.name}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Assessment title"
+                    value={title}
+                    onChange={(e) => setTitle(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    max={100}
+                    placeholder="Score (0-100)"
+                    value={score}
+                    onChange={(e) => setScore(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                  >
+                    <Plus className="h-4 w-4" />
+                    {saving ? 'Saving...' : 'Add Score'}
+                  </button>
+                </div>
+              </form>
+            )}
 
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="border-b border-slate-200 px-6 py-4">

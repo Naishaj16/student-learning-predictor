@@ -6,6 +6,7 @@ import {
   signInWithPopup,
   signOut,
   updateProfile,
+  sendPasswordResetEmail,
   type User as FirebaseUser,
 } from 'firebase/auth';
 import { auth, googleProvider, isFirebaseConfigured } from '../config/firebase';
@@ -19,14 +20,24 @@ interface AuthContextValue {
   firebaseUser: FirebaseUser | null;
   userProfile: UserProfile | null;
   loading: boolean;
-  signInWithGoogle: (requestedTeacherOnboarding?: boolean) => Promise<UserProfile>;
-  signInWithEmail: (email: string, password: string) => Promise<UserProfile>;
+  signInWithGoogle: (
+    requestedTeacherOnboarding?: boolean,
+    requestedRole?: 'student' | 'teacher' | 'admin',
+    adminCode?: string
+  ) => Promise<UserProfile>;
+  signInWithEmail: (
+    email: string,
+    password: string,
+    requestedRole?: 'student' | 'teacher' | 'admin',
+    adminCode?: string
+  ) => Promise<UserProfile>;
   registerWithEmail: (
     name: string,
     email: string,
     password: string,
     requestedTeacherOnboarding?: boolean
   ) => Promise<UserProfile>;
+  resetPassword: (email: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -85,21 +96,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  const signInWithGoogle = async (requestedTeacherOnboarding = false): Promise<UserProfile> => {
+  const signInWithGoogle = async (
+    requestedTeacherOnboarding = false,
+    requestedRole?: 'student' | 'teacher' | 'admin',
+    adminCode?: string
+  ): Promise<UserProfile> => {
     const credential = await signInWithPopup(auth, googleProvider);
     const idToken = await credential.user.getIdToken();
     const { user } = await syncUserWithBackend(idToken, {
       name: credential.user.displayName || undefined,
       requestedTeacherOnboarding,
+      requestedRole,
+      adminCode,
     });
     setUserProfile(user);
     return user;
   };
 
-  const signInWithEmail = async (email: string, password: string): Promise<UserProfile> => {
+  const signInWithEmail = async (
+    email: string,
+    password: string,
+    requestedRole?: 'student' | 'teacher' | 'admin',
+    adminCode?: string
+  ): Promise<UserProfile> => {
     const credential = await signInWithEmailAndPassword(auth, email, password);
     const idToken = await credential.user.getIdToken();
-    const { user } = await syncUserWithBackend(idToken);
+    const { user } = await syncUserWithBackend(idToken, {
+      requestedRole,
+      adminCode,
+    });
     setUserProfile(user);
     return user;
   };
@@ -123,6 +148,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user;
   };
 
+  const resetPassword = async (email: string) => {
+    await sendPasswordResetEmail(auth, email);
+  };
+
   const logout = async () => {
     await signOut(auth);
     setUserProfile(null);
@@ -137,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         signInWithGoogle,
         signInWithEmail,
         registerWithEmail,
+        resetPassword,
         logout,
       }}
     >

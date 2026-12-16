@@ -6,11 +6,15 @@ import { isFirebaseConfigured } from '../config/firebase';
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const { signInWithGoogle, signInWithEmail } = useAuth();
+  const { signInWithGoogle, signInWithEmail, resetPassword } = useAuth();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [selectedRole, setSelectedRole] = useState<'student' | 'teacher' | 'admin'>('student');
+  const [adminCode, setAdminCode] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [resetMessage, setResetMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const handleEmailLogin = async (e: FormEvent) => {
@@ -18,7 +22,7 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await signInWithEmail(email, password);
+      await signInWithEmail(email, password, selectedRole, adminCode);
       navigate('/dashboard');
     } catch (err) {
       setError(formatFirebaseAuthError(err));
@@ -31,7 +35,7 @@ export function LoginPage() {
     setError(null);
     setSubmitting(true);
     try {
-      await signInWithGoogle(false);
+      await signInWithGoogle(false, selectedRole, adminCode);
       navigate('/dashboard');
     } catch (err) {
       setError(formatFirebaseAuthError(err));
@@ -40,37 +44,73 @@ export function LoginPage() {
     }
   };
 
+  const handlePasswordReset = async () => {
+    setError(null);
+    setResetMessage(null);
+    if (!email.trim()) {
+      setError('Enter your email address above to receive a password reset link.');
+      return;
+    }
+    try {
+      await resetPassword(email.trim());
+      setResetMessage('Password reset email sent. Check your inbox.');
+    } catch (err) {
+      setError(formatFirebaseAuthError(err));
+    }
+  };
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] p-6">
-      <div className="w-full max-w-[420px] rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <Link to="/" className="flex items-center gap-2.5 text-slate-900">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#4F46E5] text-white">
-              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <div className="relative flex min-h-screen overflow-hidden bg-[#06215C] text-white">
+      {/* Right Decorative Blue Curve + Student Illustration */}
+      <div className="pointer-events-none fixed inset-y-0 right-0 hidden w-[45%] lg:block">
+        <svg
+          viewBox="0 0 500 800"
+          preserveAspectRatio="none"
+          className="h-full w-full"
+          aria-hidden="true"
+        >
+          <path
+            d="M180,0 C80,180 260,340 120,540 C40,650 90,740 140,800 L500,800 L500,0 Z"
+            fill="#0A74DA"
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center p-10 text-center">
+          <div className="flex h-28 w-28 items-center justify-center rounded-full bg-white/15 backdrop-blur-xs">
+            <svg className="h-14 w-14 text-white" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M6 11V16.5C6 18.433 8.68629 20 12 20C15.3137 20 18 18.433 18 16.5V11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <h2 className="mt-6 text-2xl font-semibold text-white">LearnWise AI</h2>
+          <p className="mt-2 max-w-xs text-sm text-blue-100">
+            Understand learning. Identify challenges. Help every student grow.
+          </p>
+        </div>
+      </div>
+
+      {/* Left Form Container */}
+      <main className="relative z-10 flex w-full flex-col justify-center px-6 py-12 sm:px-12 lg:w-[55%] lg:px-20">
+        <div className="mx-auto w-full max-w-[380px]">
+          <div className="mb-6 flex items-center justify-between">
+            <Link to="/" className="text-xs font-medium text-blue-200 hover:text-white">
+              &larr; Back to Home
+            </Link>
+            <Link to="/get-started" className="text-xs font-medium text-blue-200 hover:text-white">
+              Create account
+            </Link>
+          </div>
+
+          <div className="mb-6 flex flex-col items-center text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1E4B8F] text-white shadow-sm">
+              <svg className="h-7 w-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M12 3L2 8.5L12 14L22 8.5L12 3Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M6 11V16.5C6 18.433 8.68629 20 12 20C15.3137 20 18 18.433 18 16.5V11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
-            <span className="text-xl font-semibold tracking-tight text-slate-900">LearnWise AI</span>
-          </Link>
-          <p className="text-[13px] leading-5 text-slate-600">
-            Understand learning. Identify challenges. Help every student grow.
-          </p>
-        </div>
+            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white">Sign In</h1>
+          </div>
 
-        <div className="mt-6 grid grid-cols-2 rounded-lg bg-slate-100 p-1">
-          <span className="rounded-md bg-white py-1.5 text-center text-sm font-medium text-slate-900 shadow-2xs">
-            Sign In
-          </span>
-          <Link
-            to="/get-started"
-            className="rounded-md py-1.5 text-center text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Sign Up
-          </Link>
-        </div>
-
-        <div>
+          <div>
 
           {!isFirebaseConfigured && (
             <div className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
@@ -88,6 +128,47 @@ export function LoginPage() {
               <span>{error}</span>
             </div>
           )}
+
+          {resetMessage && (
+            <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+              {resetMessage}
+            </div>
+          )}
+
+          <div className="mt-4">
+            <span className="block text-xs font-medium text-blue-200">Sign in as</span>
+            <div className="mt-1.5 grid grid-cols-3 gap-2">
+              {(['student', 'teacher', 'admin'] as const).map((role) => (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => setSelectedRole(role)}
+                  className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium capitalize transition-colors ${
+                    selectedRole === role
+                      ? 'border-[#38BDF8] bg-[#0A74DA] text-white'
+                      : 'border-white/20 bg-white/5 text-blue-100 hover:bg-white/10'
+                  }`}
+                >
+                  {role}
+                </button>
+              ))}
+            </div>
+            {selectedRole === 'admin' && (
+              <div className="mt-3">
+                <label htmlFor="admin-code" className="block text-xs font-medium text-blue-200">
+                  Admin Passcode
+                </label>
+                <input
+                  id="admin-code"
+                  type="password"
+                  value={adminCode}
+                  onChange={(e) => setAdminCode(e.target.value)}
+                  placeholder="Enter admin passcode"
+                  className="mt-1 block w-full border-b border-white/40 bg-transparent px-1 py-1.5 text-sm text-white placeholder:text-white/40 focus:border-[#38BDF8] focus:outline-none"
+                />
+              </div>
+            )}
+          </div>
 
           <button
             type="button"
@@ -117,15 +198,15 @@ export function LoginPage() {
           </button>
 
           <div className="my-5 flex items-center gap-3">
-            <div className="h-px flex-1 bg-slate-200" />
-            <span className="text-xs font-medium uppercase text-slate-400">or</span>
-            <div className="h-px flex-1 bg-slate-200" />
+            <div className="h-px flex-1 bg-white/20" />
+            <span className="text-xs font-medium uppercase text-blue-200">or</span>
+            <div className="h-px flex-1 bg-white/20" />
           </div>
 
           <form onSubmit={handleEmailLogin} className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-700">
-                Email address
+              <label htmlFor="email" className="block text-xs font-medium text-blue-200">
+                Email
               </label>
               <input
                 id="email"
@@ -134,42 +215,62 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@school.edu"
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="mt-1 block w-full border-b border-white/40 bg-transparent px-1 py-2 text-sm text-white placeholder:text-white/40 focus:border-[#38BDF8] focus:outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              />
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="block text-xs font-medium text-blue-200">
+                  Password
+                </label>
+                <button
+                  type="button"
+                  onClick={handlePasswordReset}
+                  disabled={!isFirebaseConfigured}
+                  className="text-xs font-medium text-blue-200 hover:text-white disabled:opacity-50"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative mt-1">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="block w-full border-b border-white/40 bg-transparent px-1 py-2 pr-14 text-sm text-white placeholder:text-white/40 focus:border-[#38BDF8] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 text-xs font-medium text-blue-200 hover:text-white"
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting || !isFirebaseConfigured}
-              className="w-full rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="mt-2 w-full rounded-lg bg-[#0A74DA] px-4 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-[#0961B8] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {submitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-6 text-center text-xs text-blue-200">
             New to LearnWise AI?{' '}
-            <Link to="/get-started" className="font-medium text-indigo-600 hover:text-indigo-700">
+            <Link to="/get-started" className="font-semibold text-white hover:underline">
               Create an account
             </Link>
           </p>
         </div>
-      </div>
+        </div>
+      </main>
     </div>
   );
 }

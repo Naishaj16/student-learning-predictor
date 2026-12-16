@@ -14,7 +14,12 @@ export interface UserProfile {
 
 export const syncUserWithBackend = async (
   idToken: string,
-  options?: { name?: string; requestedTeacherOnboarding?: boolean }
+  options?: {
+    name?: string;
+    requestedTeacherOnboarding?: boolean;
+    requestedRole?: 'student' | 'teacher' | 'admin';
+    adminCode?: string;
+  }
 ): Promise<{ user: UserProfile; isNew: boolean }> => {
   const response = await fetch(`${API_URL}/auth/sync`, {
     method: 'POST',
@@ -25,6 +30,8 @@ export const syncUserWithBackend = async (
     body: JSON.stringify({
       name: options?.name,
       requestedTeacherOnboarding: options?.requestedTeacherOnboarding ?? false,
+      requestedRole: options?.requestedRole,
+      adminCode: options?.adminCode,
     }),
   });
 

@@ -28,9 +28,23 @@ const findOrCreateUser = async ({
   email,
   authProvider,
   requestedTeacherOnboarding = false,
+  requestedRole,
 }) => {
+  const allowedRoles = ['student', 'teacher', 'admin'];
+  const validRequestedRole = allowedRoles.includes(requestedRole) ? requestedRole : null;
+
   const existingByUid = await findUserByFirebaseUid(firebaseUid);
   if (existingByUid) {
+    if (validRequestedRole && existingByUid.role !== validRequestedRole) {
+      const { rows } = await pool.query(
+        `UPDATE users
+         SET role = $1, account_status = 'active', updated_at = NOW()
+         WHERE id = $2
+         RETURNING id, firebase_uid, name, email, role, account_status, auth_provider, created_at, updated_at`,
+        [validRequestedRole, existingByUid.id]
+      );
+      return { user: rows[0], isNew: false };
+    }
     return { user: existingByUid, isNew: false };
   }
 
@@ -49,14 +63,16 @@ const findOrCreateUser = async ({
     return { user: rows[0], isNew: false };
   }
 
-  const accountStatus = requestedTeacherOnboarding ? 'pending_teacher' : 'active';
+  const initialRole = validRequestedRole || 'student';
+  const accountStatus =
+    !validRequestedRole && requestedTeacherOnboarding ? 'pending_teacher' : 'active';
   const safeName = name && name.trim() ? name.trim() : email.split('@')[0];
 
   const { rows } = await pool.query(
     `INSERT INTO users (firebase_uid, name, email, role, account_status, auth_provider)
-     VALUES ($1, $2, LOWER($3), 'student', $4, $5)
+     VALUES ($1, $2, LOWER($3), $4, $5, $6)
      RETURNING id, firebase_uid, name, email, role, account_status, auth_provider, created_at, updated_at`,
-    [firebaseUid, safeName, email, accountStatus, authProvider]
+    [firebaseUid, safeName, email, initialRole, accountStatus, authProvider]
   );
 
   return { user: rows[0], isNew: true };

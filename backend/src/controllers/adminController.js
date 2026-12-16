@@ -43,7 +43,22 @@ const approveTeacher = async (req, res) => {
   }
 };
 
+const getAllUsers = async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, name, email, role, account_status, auth_provider, created_at
+       FROM users
+       ORDER BY created_at DESC`
+    );
+    return res.status(200).json({ users: rows });
+  } catch (error) {
+    console.error('Error fetching users:', error.message);
+    return res.status(500).json({ error: 'Failed to load users' });
+  }
+};
+
 module.exports = {
   getPendingTeachers,
   approveTeacher,
+  getAllUsers,
 };

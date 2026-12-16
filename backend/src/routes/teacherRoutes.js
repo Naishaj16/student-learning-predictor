@@ -1,5 +1,5 @@
 const express = require('express');
-const { getDashboard } = require('../controllers/teacherController');
+const { getDashboard, getSubjects, recordAssessment } = require('../controllers/teacherController');
 const {
   verifyFirebaseToken,
   loadUserProfile,
@@ -10,5 +10,7 @@ const router = express.Router();
 
 router.use(verifyFirebaseToken, loadUserProfile, requireRole('teacher', 'admin'));
 router.get('/dashboard', getDashboard);
+router.get('/subjects', getSubjects);
+router.post('/assessments', recordAssessment);
 
 module.exports = router;
