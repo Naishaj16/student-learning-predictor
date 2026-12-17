@@ -223,7 +223,7 @@ const getStudentDashboard = async (userId) => {
 
 const getStudentAssessments = async (userId) => {
   const { rows } = await pool.query(
-    `SELECT a.id, a.title, a.score, a.max_score, a.assessed_at,
+    `SELECT a.id, a.title, a.assessment_type, a.score, a.max_score, a.assessed_at,
             s.code AS subject_code, s.name AS subject_name
      FROM assessments a
      JOIN subjects s ON s.id = a.subject_id
@@ -234,6 +234,7 @@ const getStudentAssessments = async (userId) => {
   return rows.map((r) => ({
     id: r.id,
     title: r.title,
+    assessmentType: r.assessment_type || 'exam',
     score: Number(r.score),
     maxScore: Number(r.max_score),
     percentage: Math.round((Number(r.score) / Number(r.max_score)) * 1000) / 10,

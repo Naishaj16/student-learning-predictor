@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS assessments (
   student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
   title VARCHAR(150) NOT NULL,
+  assessment_type VARCHAR(20) NOT NULL DEFAULT 'exam' CHECK (assessment_type IN ('exam', 'quiz', 'assignment')),
   score NUMERIC(5,2) NOT NULL CHECK (score >= 0),
   max_score NUMERIC(5,2) NOT NULL DEFAULT 100 CHECK (max_score > 0),
   assessed_at DATE NOT NULL DEFAULT CURRENT_DATE

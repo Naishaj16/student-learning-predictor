@@ -44,7 +44,14 @@ export const fetchTeacherSubjects = async (idToken: string): Promise<TeacherSubj
 
 export const recordStudentAssessment = async (
   idToken: string,
-  payload: { studentId: number; subjectId: number; title: string; score: number; maxScore?: number }
+  payload: {
+    studentId: number;
+    subjectId: number;
+    title: string;
+    assessmentType?: 'exam' | 'quiz' | 'assignment';
+    score: number;
+    maxScore?: number;
+  }
 ): Promise<TeacherDashboardData> => {
   const res = await fetch(`${API_URL}/teacher/assessments`, {
     method: 'POST',
@@ -56,5 +63,27 @@ export const recordStudentAssessment = async (
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Failed to record assessment');
+  return data;
+};
+
+export const recordStudentAttendance = async (
+  idToken: string,
+  payload: {
+    studentId: number;
+    subjectId: number;
+    attendedClasses: number;
+    totalClasses: number;
+  }
+): Promise<TeacherDashboardData> => {
+  const res = await fetch(`${API_URL}/teacher/attendance`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to record attendance');
   return data;
 };

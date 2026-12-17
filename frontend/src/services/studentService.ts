@@ -108,9 +108,12 @@ export const addStudentSubject = async (
   return data.subjects;
 };
 
+export type AssessmentType = 'exam' | 'quiz' | 'assignment';
+
 export interface AssessmentRecord {
   id: number;
   title: string;
+  assessmentType: AssessmentType;
   score: number;
   maxScore: number;
   percentage: number;

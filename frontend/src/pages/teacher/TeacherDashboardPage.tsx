@@ -6,6 +6,7 @@ import {
   fetchTeacherDashboard,
   fetchTeacherSubjects,
   recordStudentAssessment,
+  recordStudentAttendance,
   type TeacherDashboardData,
   type TeacherSubjectOption,
 } from '../../services/teacherService';
@@ -21,7 +22,11 @@ export function TeacherDashboardPage() {
   const [studentId, setStudentId] = useState('');
   const [subjectId, setSubjectId] = useState('');
   const [title, setTitle] = useState('');
+  const [assessmentType, setAssessmentType] = useState<'exam' | 'quiz' | 'assignment'>('exam');
   const [score, setScore] = useState('');
+  const [attendedClasses, setAttendedClasses] = useState('');
+  const [totalClasses, setTotalClasses] = useState('');
+  const [savingAttendance, setSavingAttendance] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -61,6 +66,7 @@ export function TeacherDashboardPage() {
         studentId: Number(studentId),
         subjectId: Number(subjectId),
         title,
+        assessmentType,
         score: Number(score),
       });
       setData(updated);
@@ -70,6 +76,29 @@ export function TeacherDashboardPage() {
       setError((err as Error).message || 'Failed to record assessment');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleRecordAttendance = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!firebaseUser || !studentId || !subjectId) return;
+    setError(null);
+    setSavingAttendance(true);
+    try {
+      const token = await firebaseUser.getIdToken();
+      const updated = await recordStudentAttendance(token, {
+        studentId: Number(studentId),
+        subjectId: Number(subjectId),
+        attendedClasses: Number(attendedClasses),
+        totalClasses: Number(totalClasses),
+      });
+      setData(updated);
+      setAttendedClasses('');
+      setTotalClasses('');
+    } catch (err) {
+      setError((err as Error).message || 'Failed to record attendance');
+    } finally {
+      setSavingAttendance(false);
     }
   };
 
@@ -161,7 +190,7 @@ export function TeacherDashboardPage() {
                 className="rounded-xl border border-slate-200 bg-white p-6"
               >
                 <h2 className="text-base font-semibold text-slate-900">Record Assessment Score</h2>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
                   <select
                     value={studentId}
                     onChange={(e) => setStudentId(e.target.value)}
@@ -183,6 +212,15 @@ export function TeacherDashboardPage() {
                         {sub.code} — {sub.name}
                       </option>
                     ))}
+                  </select>
+                  <select
+                    value={assessmentType}
+                    onChange={(e) => setAssessmentType(e.target.value as 'exam' | 'quiz' | 'assignment')}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    <option value="exam">Exam</option>
+                    <option value="quiz">Quiz</option>
+                    <option value="assignment">Assignment</option>
                   </select>
                   <input
                     type="text"
@@ -209,6 +247,66 @@ export function TeacherDashboardPage() {
                   >
                     <Plus className="h-4 w-4" />
                     {saving ? 'Saving...' : 'Add Score'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* Record Attendance Form */}
+            {data.students.length > 0 && subjects.length > 0 && (
+              <form
+                onSubmit={handleRecordAttendance}
+                className="rounded-xl border border-slate-200 bg-white p-6"
+              >
+                <h2 className="text-base font-semibold text-slate-900">Record Attendance</h2>
+                <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                  <select
+                    value={studentId}
+                    onChange={(e) => setStudentId(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    {data.students.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={subjectId}
+                    onChange={(e) => setSubjectId(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    {subjects.map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.code} — {sub.name}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    placeholder="Attended classes"
+                    value={attendedClasses}
+                    onChange={(e) => setAttendedClasses(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    placeholder="Total classes"
+                    value={totalClasses}
+                    onChange={(e) => setTotalClasses(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingAttendance}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+                  >
+                    <Plus className="h-4 w-4" />
+                    {savingAttendance ? 'Saving...' : 'Save Attendance'}
                   </button>
                 </div>
               </form>
