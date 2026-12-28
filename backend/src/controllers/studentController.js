@@ -1,3 +1,4 @@
+const { pool } = require('../config/db');
 const {
   getOrCreateStudentProfile,
   updateStudentProfile,
@@ -26,7 +27,8 @@ const getProfile = async (req, res) => {
 
 const updateProfile = async (req, res) => {
   try {
-    const { name, student_code, department, course, semester, academic_year, institution } =
+    const { pool } = require('../config/db');
+const { name, student_code, department, course, semester, academic_year, institution } =
       req.body || {};
 
     if (name !== undefined && (typeof name !== 'string' || name.trim().length < 2)) {
@@ -72,7 +74,8 @@ const getSubjects = async (req, res) => {
 
 const addSubject = async (req, res) => {
   try {
-    const { code, name, department, credits } = req.body || {};
+    const { pool } = require('../config/db');
+const { code, name, department, credits } = req.body || {};
     if (!code || typeof code !== 'string' || !code.trim()) {
       return res.status(400).json({ error: 'Subject code is required' });
     }
@@ -126,7 +129,8 @@ const getStudyLogs = async (req, res) => {
 
 const createStudyLog = async (req, res) => {
   try {
-    const { subjectId, hours, loggedAt } = req.body || {};
+    const { pool } = require('../config/db');
+const { subjectId, hours, loggedAt } = req.body || {};
     if (!subjectId || !Number.isInteger(Number(subjectId))) {
       return res.status(400).json({ error: 'Valid subjectId is required' });
     }
@@ -155,7 +159,8 @@ const getProgress = async (req, res) => {
 const getPrediction = async (req, res) => {
   try {
     const dashboard = await getStudentDashboard(req.user.id);
-    const { overallAverage, attendancePercentage, totalStudyHours } = dashboard.metrics;
+    const { pool } = require('../config/db');
+const { overallAverage, attendancePercentage, totalStudyHours } = dashboard.metrics;
 
     if (overallAverage === null) {
       return res.status(200).json({
@@ -293,7 +298,8 @@ const getRecommendations = async (req, res) => {
 
 const getFeedback = async (req, res) => {
   try {
-    const { rows } = await pool.query(
+    const { pool } = require('../config/db');
+const { rows } = await pool.query(
       `SELECT tf.id, tf.topic_name, tf.difficulty_level, tf.comment, tf.created_at,
               s.code AS subject_code, s.name AS subject_name
        FROM topic_feedback tf
@@ -321,7 +327,8 @@ const getFeedback = async (req, res) => {
 
 const createFeedback = async (req, res) => {
   try {
-    const { subjectId, topicName, difficultyLevel, comment } = req.body || {};
+    const { pool } = require('../config/db');
+const { subjectId, topicName, difficultyLevel, comment } = req.body || {};
     if (!subjectId || !topicName || !comment) {
       return res.status(400).json({ error: 'subjectId, topicName, and comment are required' });
     }
