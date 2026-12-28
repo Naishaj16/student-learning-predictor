@@ -85,3 +85,13 @@ CREATE TABLE IF NOT EXISTS topic_progress (
   needs_attention BOOLEAN NOT NULL DEFAULT FALSE,
   attention_reason VARCHAR(255)
 );
+
+CREATE TABLE IF NOT EXISTS topic_feedback (
+  id SERIAL PRIMARY KEY,
+  student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+  topic_name VARCHAR(150) NOT NULL,
+  difficulty_level VARCHAR(20) NOT NULL DEFAULT 'high' CHECK (difficulty_level IN ('moderate', 'high')),
+  comment TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -312,6 +312,70 @@ export function TeacherDashboardPage() {
               </form>
             )}
 
+            {/* Early Warning Notifications */}
+            {data.warnings && data.warnings.length > 0 && (
+              <div className="rounded-xl border border-red-200 bg-red-50/60 p-6">
+                <div className="flex items-center gap-2 text-red-800">
+                  <AlertCircle className="h-5 w-5" />
+                  <h2 className="text-base font-semibold">
+                    Early Warning Notifications ({data.warnings.length})
+                  </h2>
+                </div>
+                <div className="mt-3 space-y-2">
+                  {data.warnings.map((w) => (
+                    <div
+                      key={w.studentId}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-red-200 bg-white px-4 py-3 text-sm"
+                    >
+                      <span className="text-slate-800">{w.message}</span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+                          w.severity === 'high'
+                            ? 'bg-red-100 text-red-700'
+                            : 'bg-amber-100 text-amber-700'
+                        }`}
+                      >
+                        {w.severity} risk
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Student Topic Feedback */}
+            {data.studentFeedback && data.studentFeedback.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-6">
+                <h2 className="text-base font-semibold text-slate-900">
+                  Student Difficult-Topic Feedback
+                </h2>
+                <div className="mt-3 space-y-3">
+                  {data.studentFeedback.map((fb) => (
+                    <div
+                      key={fb.id}
+                      className="rounded-lg border border-slate-100 bg-slate-50 p-4 text-sm"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-medium text-slate-900">
+                          {fb.studentName} — {fb.topicName} ({fb.subjectCode})
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+                            fb.difficultyLevel === 'high'
+                              ? 'bg-red-50 text-red-700'
+                              : 'bg-amber-50 text-amber-700'
+                          }`}
+                        >
+                          {fb.difficultyLevel} difficulty
+                        </span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">{fb.comment}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
               <div className="border-b border-slate-200 px-6 py-4">
                 <h2 className="text-base font-semibold text-slate-900">Student Performance</h2>

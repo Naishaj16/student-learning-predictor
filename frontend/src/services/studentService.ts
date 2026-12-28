@@ -206,3 +206,58 @@ export const fetchStudentPrediction = async (idToken: string): Promise<LearningP
   if (!res.ok) throw new Error(data.error || 'Failed to load prediction');
   return data;
 };
+
+export interface RecommendationItem {
+  id: string;
+  title: string;
+  subjectCode: string;
+  subjectName: string;
+  weaknessType: 'topic' | 'assessment' | 'attendance';
+  priority: 'high' | 'medium';
+  reason: string;
+  learningMaterials: string[];
+  practiceExercises: string[];
+  revisionActivities: string[];
+}
+
+export const fetchStudentRecommendations = async (
+  idToken: string
+): Promise<RecommendationItem[]> => {
+  const res = await fetch(`${API_URL}/student/recommendations`, {
+    headers: authHeaders(idToken),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load recommendations');
+  return data.recommendations;
+};
+
+export interface TopicFeedbackRecord {
+  id: number;
+  topicName: string;
+  difficultyLevel: 'moderate' | 'high';
+  comment: string;
+  createdAt: string;
+  subjectCode: string;
+  subjectName: string;
+}
+
+export const fetchStudentFeedback = async (idToken: string): Promise<TopicFeedbackRecord[]> => {
+  const res = await fetch(`${API_URL}/student/feedback`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load feedback');
+  return data.feedback;
+};
+
+export const submitStudentFeedback = async (
+  idToken: string,
+  payload: { subjectId: number; topicName: string; difficultyLevel: 'moderate' | 'high'; comment: string }
+): Promise<TopicFeedbackRecord[]> => {
+  const res = await fetch(`${API_URL}/student/feedback`, {
+    method: 'POST',
+    headers: { ...authHeaders(idToken), 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to submit feedback');
+  return data.feedback;
+};

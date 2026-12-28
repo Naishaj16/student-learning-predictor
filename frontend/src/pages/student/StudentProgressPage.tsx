@@ -1,11 +1,25 @@
-import { useEffect, useState } from 'react';
-import { TrendingUp } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { TrendingUp, MessageSquarePlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { fetchStudentProgress, type TopicProgressRecord } from '../../services/studentService';
+import {
+  fetchStudentProgress,
+  fetchStudentSubjects,
+  fetchStudentFeedback,
+  submitStudentFeedback,
+  type TopicProgressRecord,
+  type TopicFeedbackRecord,
+} from '../../services/studentService';
 
 export function StudentProgressPage() {
   const { firebaseUser } = useAuth();
   const [topics, setTopics] = useState<TopicProgressRecord[]>([]);
+  const [subjects, setSubjects] = useState<{ id: number; code: string; name: string }[]>([]);
+  const [feedbackList, setFeedbackList] = useState<TopicFeedbackRecord[]>([]);
+  const [subjectId, setSubjectId] = useState('');
+  const [topicName, setTopicName] = useState('');
+  const [difficultyLevel, setDifficultyLevel] = useState<'moderate' | 'high'>('high');
+  const [comment, setComment] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,8 +29,19 @@ export function StudentProgressPage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const data = await fetchStudentProgress(token);
-        if (active) setTopics(data);
+        const [progData, subjData, fbData] = await Promise.all([
+          fetchStudentProgress(token),
+          fetchStudentSubjects(token),
+          fetchStudentFeedback(token),
+        ]);
+        if (active) {
+          setTopics(progData);
+          setSubjects(subjData);
+          if (subjData.length > 0) {
+            setSubjectId(String(subjData[0].id));
+          }
+          setFeedbackList(fbData);
+        }
       } catch (err) {
         if (active) setError((err as Error).message || 'Failed to load learning progress');
       } finally {
@@ -29,12 +54,35 @@ export function StudentProgressPage() {
     };
   }, [firebaseUser]);
 
+  const handleFeedbackSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!firebaseUser || !subjectId || !topicName.trim() || !comment.trim()) return;
+    setError(null);
+    setSubmitting(true);
+    try {
+      const token = await firebaseUser.getIdToken();
+      const updated = await submitStudentFeedback(token, {
+        subjectId: Number(subjectId),
+        topicName: topicName.trim(),
+        difficultyLevel,
+        comment: comment.trim(),
+      });
+      setFeedbackList(updated);
+      setTopicName('');
+      setComment('');
+    } catch (err) {
+      setError((err as Error).message || 'Failed to submit feedback');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Learning Progress</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Topic-level completion across your enrolled subjects.
+          Topic-level completion across your enrolled subjects and difficult-topic feedback.
         </p>
       </div>
 
@@ -71,6 +119,92 @@ export function StudentProgressPage() {
                     style={{ width: `${topic.progressPercent}%` }}
                   />
                 </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Share Difficult Topic Feedback */}
+      <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="flex items-center gap-2">
+          <MessageSquarePlus className="h-5 w-5 text-indigo-600" />
+          <h2 className="text-base font-semibold text-slate-900">Share Difficult Topic Feedback</h2>
+        </div>
+        <p className="mt-1 text-xs text-slate-500">
+          Let your teachers know which topics you find challenging so they can help.
+        </p>
+
+        <form onSubmit={handleFeedbackSubmit} className="mt-4 space-y-3">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <select
+              value={subjectId}
+              onChange={(e) => setSubjectId(e.target.value)}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              required
+            >
+              {subjects.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.code} — {s.name}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              required
+              placeholder="Topic name (e.g. Dynamic Programming)"
+              value={topicName}
+              onChange={(e) => setTopicName(e.target.value)}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+            <select
+              value={difficultyLevel}
+              onChange={(e) => setDifficultyLevel(e.target.value as 'moderate' | 'high')}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            >
+              <option value="high">High Difficulty</option>
+              <option value="moderate">Moderate Difficulty</option>
+            </select>
+          </div>
+          <textarea
+            required
+            rows={2}
+            placeholder="Describe what you find difficult about this topic..."
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <button
+            type="submit"
+            disabled={submitting || subjects.length === 0}
+            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {submitting ? 'Submitting...' : 'Submit Feedback'}
+          </button>
+        </form>
+
+        {feedbackList.length > 0 && (
+          <div className="mt-6 space-y-3 border-t border-slate-100 pt-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Your Submitted Feedback
+            </h3>
+            {feedbackList.map((fb) => (
+              <div key={fb.id} className="rounded-lg border border-slate-100 bg-slate-50 p-3.5 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-medium text-slate-900">
+                    {fb.topicName} ({fb.subjectCode})
+                  </span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${
+                      fb.difficultyLevel === 'high'
+                        ? 'bg-red-50 text-red-700'
+                        : 'bg-amber-50 text-amber-700'
+                    }`}
+                  >
+                    {fb.difficultyLevel}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs text-slate-600">{fb.comment}</p>
               </div>
             ))}
           </div>

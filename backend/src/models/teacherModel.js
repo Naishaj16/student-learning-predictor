@@ -38,6 +38,50 @@ const getTeacherDashboard = async () => {
 
   const studentsNeedingAttention = students.filter((s) => s.flaggedTopics > 0).length;
 
+  const warnings = [];
+  for (const s of students) {
+    const reasons = [];
+    if (s.avgScore !== null && s.avgScore < 60) {
+      reasons.push(`low average score (${s.avgScore}%)`);
+    }
+    if (s.attendancePct !== null && s.attendancePct < 75) {
+      reasons.push(`low attendance (${s.attendancePct}%)`);
+    }
+    if (s.flaggedTopics >= 2) {
+      reasons.push(`${s.flaggedTopics} flagged topics`);
+    }
+    if (reasons.length > 0) {
+      warnings.push({
+        studentId: s.id,
+        studentName: s.name,
+        studentEmail: s.email,
+        severity: reasons.length >= 2 ? 'high' : 'medium',
+        message: `${s.name} shows repeated signs of academic difficulty: ${reasons.join(', ')}.`,
+      });
+    }
+  }
+
+  const { rows: feedbackRows } = await pool.query(
+    `SELECT tf.id, tf.topic_name, tf.difficulty_level, tf.comment, tf.created_at,
+            u.name AS student_name, s.code AS subject_code, s.name AS subject_name
+     FROM topic_feedback tf
+     JOIN users u ON u.id = tf.student_id
+     JOIN subjects s ON s.id = tf.subject_id
+     ORDER BY tf.created_at DESC, tf.id DESC
+     LIMIT 20`
+  );
+
+  const studentFeedback = feedbackRows.map((r) => ({
+    id: r.id,
+    studentName: r.student_name,
+    subjectCode: r.subject_code,
+    subjectName: r.subject_name,
+    topicName: r.topic_name,
+    difficultyLevel: r.difficulty_level,
+    comment: r.comment,
+    createdAt: r.created_at,
+  }));
+
   return {
     metrics: {
       totalStudents: students.length,
@@ -45,6 +89,8 @@ const getTeacherDashboard = async () => {
       studentsNeedingAttention,
     },
     students,
+    warnings,
+    studentFeedback,
   };
 };
 

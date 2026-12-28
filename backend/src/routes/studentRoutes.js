@@ -11,6 +11,9 @@ const {
   createStudyLog,
   getProgress,
   getPrediction,
+  getRecommendations,
+  getFeedback,
+  createFeedback,
 } = require('../controllers/studentController');
 const {
   verifyFirebaseToken,
@@ -34,5 +37,8 @@ router.get('/study-logs', getStudyLogs);
 router.post('/study-logs', createStudyLog);
 router.get('/progress', getProgress);
 router.get('/prediction', getPrediction);
+router.get('/recommendations', getRecommendations);
+router.get('/feedback', getFeedback);
+router.post('/feedback', createFeedback);
 
 module.exports = router;

@@ -9,6 +9,25 @@ export interface TeacherStudentSummary {
   flaggedTopics: number;
 }
 
+export interface TeacherWarning {
+  studentId: number;
+  studentName: string;
+  studentEmail: string;
+  severity: 'high' | 'medium';
+  message: string;
+}
+
+export interface TeacherStudentFeedback {
+  id: number;
+  studentName: string;
+  subjectCode: string;
+  subjectName: string;
+  topicName: string;
+  difficultyLevel: 'moderate' | 'high';
+  comment: string;
+  createdAt: string;
+}
+
 export interface TeacherDashboardData {
   metrics: {
     totalStudents: number;
@@ -16,6 +35,8 @@ export interface TeacherDashboardData {
     studentsNeedingAttention: number;
   };
   students: TeacherStudentSummary[];
+  warnings?: TeacherWarning[];
+  studentFeedback?: TeacherStudentFeedback[];
 }
 
 export const fetchTeacherDashboard = async (idToken: string): Promise<TeacherDashboardData> => {

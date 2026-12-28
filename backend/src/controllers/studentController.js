@@ -190,6 +190,154 @@ const getPrediction = async (req, res) => {
   }
 };
 
+const getRecommendations = async (req, res) => {
+  try {
+    const [topics, assessments, attendance] = await Promise.all([
+      getStudentTopicProgress(req.user.id),
+      getStudentAssessments(req.user.id),
+      getStudentAttendance(req.user.id),
+    ]);
+
+    const recommendations = [];
+
+    // 1. Flagged or low-progress topics
+    for (const topic of topics) {
+      if (topic.needsAttention || topic.progressPercent < 60) {
+        const isHigh = topic.progressPercent < 45;
+        recommendations.push({
+          id: `topic-${topic.id}`,
+          title: `Strengthen ${topic.topicName}`,
+          subjectCode: topic.subjectCode,
+          subjectName: topic.subjectName,
+          weaknessType: 'topic',
+          priority: isHigh ? 'high' : 'medium',
+          reason:
+            topic.attentionReason ||
+            `Topic progress is ${topic.progressPercent}%, below the 60% target.`,
+          learningMaterials: [
+            `Review core lecture notes and summary sheets for ${topic.topicName} (${topic.subjectCode}).`,
+            `Watch a 15-minute concept walkthrough covering ${topic.topicName} fundamentals.`,
+          ],
+          practiceExercises: [
+            `Complete 5–8 foundational practice problems on ${topic.topicName}.`,
+            `Solve 2 timed mini-quiz sets focusing on ${topic.topicName} edge cases.`,
+          ],
+          revisionActivities: [
+            `Create a 1-page formula/concept cheat sheet for ${topic.topicName}.`,
+            `Schedule two 25-minute spaced-repetition review sessions this week.`,
+          ],
+        });
+      }
+    }
+
+    // 2. Low-scoring assessments (< 65%)
+    for (const item of assessments) {
+      if (item.percentage < 65) {
+        recommendations.push({
+          id: `assessment-${item.id}`,
+          title: `Improve ${item.title} (${item.assessmentType || 'exam'})`,
+          subjectCode: item.subjectCode,
+          subjectName: item.subjectName,
+          weaknessType: 'assessment',
+          priority: item.percentage < 50 ? 'high' : 'medium',
+          reason: `Scored ${item.score}/${item.maxScore} (${item.percentage}%) on ${item.title}.`,
+          learningMaterials: [
+            `Re-read the ${item.subjectName} chapters tested in ${item.title}.`,
+            `Review worked solutions for the question types missed in ${item.title}.`,
+          ],
+          practiceExercises: [
+            `Re-attempt incorrect problems from ${item.title} without looking at solutions.`,
+            `Complete a targeted 10-question drill on ${item.subjectCode} weak areas.`,
+          ],
+          revisionActivities: [
+            `Log an error-analysis note listing why each mistake happened in ${item.title}.`,
+            `Do a 20-minute active-recall self-test on ${item.subjectCode} before the next class.`,
+          ],
+        });
+      }
+    }
+
+    // 3. Low-attendance subjects (< 75%)
+    for (const att of attendance) {
+      if (att.percentage < 75) {
+        recommendations.push({
+          id: `attendance-${att.id}`,
+          title: `Catch up on ${att.subjectName} classes`,
+          subjectCode: att.subjectCode,
+          subjectName: att.subjectName,
+          weaknessType: 'attendance',
+          priority: att.percentage < 65 ? 'high' : 'medium',
+          reason: `Attendance is ${att.percentage}% (${att.attendedClasses}/${att.totalClasses} classes), which may impact upcoming assessments.`,
+          learningMaterials: [
+            `Collect missed lecture slides and recordings for ${att.subjectCode}.`,
+            `Read the textbook sections corresponding to the missed ${att.subjectName} sessions.`,
+          ],
+          practiceExercises: [
+            `Work through the in-class examples from the missed ${att.subjectCode} lectures.`,
+            `Complete any pending lab or tutorial sheets for ${att.subjectName}.`,
+          ],
+          revisionActivities: [
+            `Summarize each missed ${att.subjectCode} lecture in 5 bullet points.`,
+            `Attend office hours or peer study group to clarify missed ${att.subjectName} concepts.`,
+          ],
+        });
+      }
+    }
+
+    return res.status(200).json({ recommendations });
+  } catch (error) {
+    console.error('Error generating recommendations:', error.message);
+    return res.status(500).json({ error: 'Failed to load recommendations' });
+  }
+};
+
+const getFeedback = async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT tf.id, tf.topic_name, tf.difficulty_level, tf.comment, tf.created_at,
+              s.code AS subject_code, s.name AS subject_name
+       FROM topic_feedback tf
+       JOIN subjects s ON s.id = tf.subject_id
+       WHERE tf.student_id = $1
+       ORDER BY tf.created_at DESC, tf.id DESC`,
+      [req.user.id]
+    );
+    return res.status(200).json({
+      feedback: rows.map((r) => ({
+        id: r.id,
+        topicName: r.topic_name,
+        difficultyLevel: r.difficulty_level,
+        comment: r.comment,
+        createdAt: r.created_at,
+        subjectCode: r.subject_code,
+        subjectName: r.subject_name,
+      })),
+    });
+  } catch (error) {
+    console.error('Error fetching feedback:', error.message);
+    return res.status(500).json({ error: 'Failed to load feedback' });
+  }
+};
+
+const createFeedback = async (req, res) => {
+  try {
+    const { subjectId, topicName, difficultyLevel, comment } = req.body || {};
+    if (!subjectId || !topicName || !comment) {
+      return res.status(400).json({ error: 'subjectId, topicName, and comment are required' });
+    }
+    const level = difficultyLevel === 'moderate' ? 'moderate' : 'high';
+    await pool.query(
+      `INSERT INTO topic_feedback (student_id, subject_id, topic_name, difficulty_level, comment)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [req.user.id, Number(subjectId), String(topicName).trim(), level, String(comment).trim()]
+    );
+    return getFeedback(req, res);
+  } catch (error) {
+    console.error('Error submitting feedback:', error.message);
+    return res.status(500).json({ error: 'Failed to submit feedback' });
+  }
+};
+
 module.exports = {
   getProfile,
   updateProfile,
@@ -202,4 +350,7 @@ module.exports = {
   createStudyLog,
   getProgress,
   getPrediction,
+  getRecommendations,
+  getFeedback,
+  createFeedback,
 };
