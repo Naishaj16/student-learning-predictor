@@ -1,15 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { BookMarked, Plus, AlertCircle } from 'lucide-react';
+import { BookMarked, Plus, AlertCircle, FileText, ExternalLink } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
   fetchStudentSubjects,
   addStudentSubject,
+  fetchStudentResources,
   type SubjectItem,
+  type StudentLearningResource,
 } from '../../services/studentService';
 
 export function StudentSubjectsPage() {
   const { firebaseUser } = useAuth();
   const [subjects, setSubjects] = useState<SubjectItem[]>([]);
+  const [resources, setResources] = useState<StudentLearningResource[]>([]);
+  const [resourceFilter, setResourceFilter] = useState<'all' | 'notes' | 'pdf' | 'video' | 'practice'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -25,8 +29,14 @@ export function StudentSubjectsPage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const data = await fetchStudentSubjects(token);
-        if (active) setSubjects(data);
+        const [data, resData] = await Promise.all([
+          fetchStudentSubjects(token),
+          fetchStudentResources(token),
+        ]);
+        if (active) {
+          setSubjects(data);
+          setResources(resData);
+        }
       } catch (err) {
         if (active) setError((err as Error).message || 'Failed to load subjects');
       } finally {
@@ -189,6 +199,65 @@ export function StudentSubjectsPage() {
                 )}
               </div>
             ))}
+          </div>
+        )}
+      </div>
+
+      {/* Learning Resources */}
+      <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900">Learning Resources</h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Notes, PDFs, videos, and practice materials shared by your teachers.
+            </p>
+          </div>
+          <div className="flex gap-1.5 rounded-lg border border-slate-200 bg-slate-50 p-1">
+            {(['all', 'notes', 'pdf', 'video', 'practice'] as const).map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => setResourceFilter(type)}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium capitalize transition ${
+                  resourceFilter === type
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-slate-600 hover:bg-slate-200/60'
+                }`}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {resources.filter((r) => resourceFilter === 'all' || r.resourceType === resourceFilter).length === 0 ? (
+          <p className="mt-4 text-sm text-slate-500">No learning resources available yet.</p>
+        ) : (
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {resources
+              .filter((r) => resourceFilter === 'all' || r.resourceType === resourceFilter)
+              .map((r) => (
+                <a
+                  key={r.id}
+                  href={r.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  download={r.url.startsWith('data:') ? `${r.title}` : undefined}
+                  className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50/60 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/30"
+                >
+                  <div className="flex items-start gap-2.5">
+                    <FileText className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">{r.title}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {r.subjectCode} — {r.subjectName} ·{' '}
+                        <span className="uppercase">{r.resourceType}</span>
+                      </p>
+                    </div>
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-slate-400" />
+                </a>
+              ))}
           </div>
         )}
       </div>
