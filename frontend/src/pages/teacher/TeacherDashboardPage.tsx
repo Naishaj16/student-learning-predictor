@@ -36,6 +36,7 @@ export function TeacherDashboardPage() {
   const [resTitle, setResTitle] = useState('');
   const [resType, setResType] = useState<ResourceType>('notes');
   const [resUrl, setResUrl] = useState('');
+  const [resFileName, setResFileName] = useState<string | null>(null);
   const [resDesc, setResDesc] = useState('');
   const [savingResource, setSavingResource] = useState(false);
 
@@ -132,6 +133,7 @@ export function TeacherDashboardPage() {
       setResources(updated);
       setResTitle('');
       setResUrl('');
+      setResFileName(null);
       setResDesc('');
     } catch (err) {
       setError((err as Error).message || 'Failed to add resource');
@@ -401,13 +403,39 @@ export function TeacherDashboardPage() {
                     className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   />
                   <input
-                    type="url"
-                    required
-                    placeholder="Resource URL (https://...)"
-                    value={resUrl}
-                    onChange={(e) => setResUrl(e.target.value)}
+                    type="text"
+                    required={!resFileName}
+                    placeholder="Resource URL (https://...) or upload file"
+                    value={resFileName ? `File: ${resFileName}` : resUrl}
+                    onChange={(e) => {
+                      setResFileName(null);
+                      setResUrl(e.target.value);
+                    }}
                     className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   />
+                  <label className="flex cursor-pointer items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100">
+                    <span>{resFileName ? 'Change File' : 'Upload PDF / Notes'}</span>
+                    <input
+                      type="file"
+                      accept=".pdf,.txt,.md,.doc,.docx,.ppt,.pptx"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setResFileName(file.name);
+                        if (!resTitle.trim()) {
+                          setResTitle(file.name.replace(/\.[^.]+$/, ''));
+                        }
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          if (typeof reader.result === 'string') {
+                            setResUrl(reader.result);
+                          }
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
                   <button
                     type="submit"
                     disabled={savingResource}
