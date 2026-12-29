@@ -7,8 +7,13 @@ import {
   fetchTeacherSubjects,
   recordStudentAssessment,
   recordStudentAttendance,
+  fetchTeacherResources,
+  createTeacherResource,
+  deleteTeacherResource,
   type TeacherDashboardData,
   type TeacherSubjectOption,
+  type LearningResource,
+  type ResourceType,
 } from '../../services/teacherService';
 
 export function TeacherDashboardPage() {
@@ -27,6 +32,12 @@ export function TeacherDashboardPage() {
   const [attendedClasses, setAttendedClasses] = useState('');
   const [totalClasses, setTotalClasses] = useState('');
   const [savingAttendance, setSavingAttendance] = useState(false);
+  const [resources, setResources] = useState<LearningResource[]>([]);
+  const [resTitle, setResTitle] = useState('');
+  const [resType, setResType] = useState<ResourceType>('notes');
+  const [resUrl, setResUrl] = useState('');
+  const [resDesc, setResDesc] = useState('');
+  const [savingResource, setSavingResource] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -34,13 +45,15 @@ export function TeacherDashboardPage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const [result, subList] = await Promise.all([
+        const [result, subList, resList] = await Promise.all([
           fetchTeacherDashboard(token),
           fetchTeacherSubjects(token),
+          fetchTeacherResources(token),
         ]);
         if (!active) return;
         setData(result);
         setSubjects(subList);
+        setResources(resList);
         if (result.students.length > 0) setStudentId(String(result.students[0].id));
         if (subList.length > 0) setSubjectId(String(subList[0].id));
       } catch (err) {
@@ -99,6 +112,42 @@ export function TeacherDashboardPage() {
       setError((err as Error).message || 'Failed to record attendance');
     } finally {
       setSavingAttendance(false);
+    }
+  };
+
+  const handleCreateResource = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!firebaseUser || !subjectId || !resTitle.trim() || !resUrl.trim()) return;
+    setError(null);
+    setSavingResource(true);
+    try {
+      const token = await firebaseUser.getIdToken();
+      const updated = await createTeacherResource(token, {
+        subjectId: Number(subjectId),
+        title: resTitle.trim(),
+        resourceType: resType,
+        url: resUrl.trim(),
+        description: resDesc.trim() || undefined,
+      });
+      setResources(updated);
+      setResTitle('');
+      setResUrl('');
+      setResDesc('');
+    } catch (err) {
+      setError((err as Error).message || 'Failed to add resource');
+    } finally {
+      setSavingResource(false);
+    }
+  };
+
+  const handleDeleteResource = async (id: number) => {
+    if (!firebaseUser) return;
+    try {
+      const token = await firebaseUser.getIdToken();
+      const updated = await deleteTeacherResource(token, id);
+      setResources(updated);
+    } catch (err) {
+      setError((err as Error).message || 'Failed to delete resource');
     }
   };
 
@@ -310,6 +359,98 @@ export function TeacherDashboardPage() {
                   </button>
                 </div>
               </form>
+            )}
+
+            {/* Learning Resource Management */}
+            {subjects.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-6">
+                <h2 className="text-base font-semibold text-slate-900">
+                  Learning Resource Management
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">
+                  Upload and organize notes, PDFs, videos, and practice materials by subject.
+                </p>
+                <form onSubmit={handleCreateResource} className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+                  <select
+                    value={subjectId}
+                    onChange={(e) => setSubjectId(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    {subjects.map((sub) => (
+                      <option key={sub.id} value={sub.id}>
+                        {sub.code} — {sub.name}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    value={resType}
+                    onChange={(e) => setResType(e.target.value as ResourceType)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  >
+                    <option value="notes">Notes</option>
+                    <option value="pdf">PDF</option>
+                    <option value="video">Video</option>
+                    <option value="practice">Practice Material</option>
+                  </select>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Resource title"
+                    value={resTitle}
+                    onChange={(e) => setResTitle(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <input
+                    type="url"
+                    required
+                    placeholder="Resource URL (https://...)"
+                    value={resUrl}
+                    onChange={(e) => setResUrl(e.target.value)}
+                    className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    disabled={savingResource}
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-60"
+                  >
+                    <Plus className="h-4 w-4" />
+                    {savingResource ? 'Adding...' : 'Add Resource'}
+                  </button>
+                </form>
+
+                {resources.length > 0 && (
+                  <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">
+                    {resources.map((r) => (
+                      <div
+                        key={r.id}
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-100 bg-slate-50 px-4 py-2.5 text-sm"
+                      >
+                        <div>
+                          <span className="mr-2 rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium uppercase text-indigo-700">
+                            {r.resourceType}
+                          </span>
+                          <a
+                            href={r.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-medium text-slate-900 hover:text-indigo-600"
+                          >
+                            {r.title}
+                          </a>
+                          <span className="ml-2 text-xs text-slate-500">({r.subjectCode})</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteResource(r.id)}
+                          className="text-xs font-medium text-red-600 hover:text-red-700"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             )}
 
             {/* Early Warning Notifications */}

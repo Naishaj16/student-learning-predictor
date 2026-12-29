@@ -261,3 +261,23 @@ export const submitStudentFeedback = async (
   if (!res.ok) throw new Error(data.error || 'Failed to submit feedback');
   return data.feedback;
 };
+
+export interface StudentLearningResource {
+  id: number;
+  subjectCode: string;
+  subjectName: string;
+  title: string;
+  resourceType: 'notes' | 'pdf' | 'video' | 'practice';
+  url: string;
+  description: string | null;
+  createdAt: string;
+}
+
+export const fetchStudentResources = async (
+  idToken: string
+): Promise<StudentLearningResource[]> => {
+  const res = await fetch(`${API_URL}/student/resources`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load learning resources');
+  return data.resources;
+};

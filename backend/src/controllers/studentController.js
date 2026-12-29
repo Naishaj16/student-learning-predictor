@@ -345,6 +345,33 @@ const { subjectId, topicName, difficultyLevel, comment } = req.body || {};
   }
 };
 
+const getStudentResources = async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT lr.id, lr.title, lr.resource_type, lr.url, lr.description, lr.created_at,
+              s.code AS subject_code, s.name AS subject_name
+       FROM learning_resources lr
+       JOIN subjects s ON s.id = lr.subject_id
+       ORDER BY lr.created_at DESC, lr.id DESC`
+    );
+    return res.status(200).json({
+      resources: rows.map((r) => ({
+        id: r.id,
+        subjectCode: r.subject_code,
+        subjectName: r.subject_name,
+        title: r.title,
+        resourceType: r.resource_type,
+        url: r.url,
+        description: r.description,
+        createdAt: r.created_at,
+      })),
+    });
+  } catch (error) {
+    console.error('Error loading student resources:', error.message);
+    return res.status(500).json({ error: 'Failed to load learning resources' });
+  }
+};
+
 module.exports = {
   getProfile,
   updateProfile,
@@ -360,4 +387,5 @@ module.exports = {
   getRecommendations,
   getFeedback,
   createFeedback,
+  getStudentResources,
 };

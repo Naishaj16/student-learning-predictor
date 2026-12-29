@@ -89,9 +89,74 @@ const recordAttendance = async (req, res) => {
   }
 };
 
+const VALID_RESOURCE_TYPES = new Set(['notes', 'pdf', 'video', 'practice']);
+
+const getResources = async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT lr.id, lr.title, lr.resource_type, lr.url, lr.description, lr.created_at,
+              s.id AS subject_id, s.code AS subject_code, s.name AS subject_name
+       FROM learning_resources lr
+       JOIN subjects s ON s.id = lr.subject_id
+       ORDER BY lr.created_at DESC, lr.id DESC`
+    );
+    return res.status(200).json({
+      resources: rows.map((r) => ({
+        id: r.id,
+        subjectId: r.subject_id,
+        subjectCode: r.subject_code,
+        subjectName: r.subject_name,
+        title: r.title,
+        resourceType: r.resource_type,
+        url: r.url,
+        description: r.description,
+        createdAt: r.created_at,
+      })),
+    });
+  } catch (error) {
+    console.error('Error loading resources:', error.message);
+    return res.status(500).json({ error: 'Failed to load resources' });
+  }
+};
+
+const createResource = async (req, res) => {
+  try {
+    const { subjectId, title, resourceType, url, description } = req.body || {};
+    if (!subjectId || !title || !url) {
+      return res.status(400).json({ error: 'subjectId, title, and url are required' });
+    }
+    const type = resourceType ? String(resourceType).toLowerCase() : 'notes';
+    if (!VALID_RESOURCE_TYPES.has(type)) {
+      return res.status(400).json({ error: 'resourceType must be notes, pdf, video, or practice' });
+    }
+    await pool.query(
+      `INSERT INTO learning_resources (subject_id, uploaded_by, title, resource_type, url, description)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [Number(subjectId), req.user.id, String(title).trim(), type, String(url).trim(), description ? String(description).trim() : null]
+    );
+    return getResources(req, res);
+  } catch (error) {
+    console.error('Error creating resource:', error.message);
+    return res.status(500).json({ error: 'Failed to create resource' });
+  }
+};
+
+const deleteResource = async (req, res) => {
+  try {
+    await pool.query('DELETE FROM learning_resources WHERE id = $1', [Number(req.params.id)]);
+    return getResources(req, res);
+  } catch (error) {
+    console.error('Error deleting resource:', error.message);
+    return res.status(500).json({ error: 'Failed to delete resource' });
+  }
+};
+
 module.exports = {
   getDashboard,
   getSubjects,
   recordAssessment,
   recordAttendance,
+  getResources,
+  createResource,
+  deleteResource,
 };

@@ -108,3 +108,62 @@ export const recordStudentAttendance = async (
   if (!res.ok) throw new Error(data.error || 'Failed to record attendance');
   return data;
 };
+
+export type ResourceType = 'notes' | 'pdf' | 'video' | 'practice';
+
+export interface LearningResource {
+  id: number;
+  subjectId?: number;
+  subjectCode: string;
+  subjectName: string;
+  title: string;
+  resourceType: ResourceType;
+  url: string;
+  description: string | null;
+  createdAt: string;
+}
+
+export const fetchTeacherResources = async (idToken: string): Promise<LearningResource[]> => {
+  const res = await fetch(`${API_URL}/teacher/resources`, {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load resources');
+  return data.resources;
+};
+
+export const createTeacherResource = async (
+  idToken: string,
+  payload: {
+    subjectId: number;
+    title: string;
+    resourceType: ResourceType;
+    url: string;
+    description?: string;
+  }
+): Promise<LearningResource[]> => {
+  const res = await fetch(`${API_URL}/teacher/resources`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`,
+    },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to create resource');
+  return data.resources;
+};
+
+export const deleteTeacherResource = async (
+  idToken: string,
+  id: number
+): Promise<LearningResource[]> => {
+  const res = await fetch(`${API_URL}/teacher/resources/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to delete resource');
+  return data.resources;
+};

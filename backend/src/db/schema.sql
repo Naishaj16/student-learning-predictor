@@ -95,3 +95,14 @@ CREATE TABLE IF NOT EXISTS topic_feedback (
   comment TEXT NOT NULL,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS learning_resources (
+  id SERIAL PRIMARY KEY,
+  subject_id INTEGER NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
+  uploaded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title VARCHAR(150) NOT NULL,
+  resource_type VARCHAR(20) NOT NULL CHECK (resource_type IN ('notes', 'pdf', 'video', 'practice')),
+  url TEXT NOT NULL,
+  description TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
