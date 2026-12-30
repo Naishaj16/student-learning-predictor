@@ -46,3 +46,61 @@ html.dark .text-slate-600 {
 html.dark .text-slate-500 {
   color: #94a3b8 !important;
 }
+
+html.dark .bg-slate-100 {
+  background-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/40 {
+  background-color: rgba(99, 102, 241, 0.2) !important;
+}
+
+html.dark .bg-red-50,
+html.dark .bg-red-50\/60 {
+  background-color: rgba(239, 68, 68, 0.18) !important;
+}
+
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/50,
+html.dark .bg-emerald-50\/40 {
+  background-color: rgba(16, 185, 129, 0.18) !important;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-amber-50\/50 {
+  background-color: rgba(245, 158, 11, 0.18) !important;
+}
+
+html.dark .bg-blue-50,
+html.dark .bg-blue-50\/40 {
+  background-color: rgba(59, 130, 246, 0.18) !important;
+}
+
+html.dark .text-indigo-700,
+html.dark .text-indigo-600 {
+  color: #a5b4fc !important;
+}
+
+html.dark .text-red-700,
+html.dark .text-red-600 {
+  color: #fca5a5 !important;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: #6ee7b7 !important;
+}
+
+html.dark .text-amber-700 {
+  color: #fcd34d !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
