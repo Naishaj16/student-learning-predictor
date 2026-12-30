@@ -545,6 +545,34 @@ export function TeacherDashboardPage() {
                     </div>
                   </div>
 
+                  {/* Subject-wise Performance Bar Chart */}
+                  {analytics.subjectReports.some((r) => r.avgScore !== null) && (
+                    <div className="mt-5 rounded-lg border border-slate-100 bg-slate-50/60 p-4">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        Subject-wise Performance Graph (Avg Score %)
+                      </h3>
+                      <div className="mt-4 flex h-44 items-end gap-4 overflow-x-auto pb-2">
+                        {analytics.subjectReports.map((r) => {
+                          const score = r.avgScore ?? 0;
+                          return (
+                            <div key={r.subjectCode} className="flex min-w-[64px] flex-1 flex-col items-center gap-1.5">
+                              <span className="text-xs font-semibold text-indigo-700">
+                                {r.avgScore !== null ? `${score}%` : '—'}
+                              </span>
+                              <div className="flex h-28 w-full max-w-[44px] items-end rounded-t-md bg-slate-200/70">
+                                <div
+                                  className="w-full rounded-t-md bg-indigo-600 transition-all"
+                                  style={{ height: `${Math.min(100, score)}%` }}
+                                />
+                              </div>
+                              <span className="text-xs font-medium text-slate-600">{r.subjectCode}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Subject-wise Performance Table */}
                   <div className="mt-4 overflow-x-auto">
                     <table className="w-full text-left text-sm">
@@ -583,6 +611,45 @@ export function TeacherDashboardPage() {
                       <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                         Learning Trends (Avg Score by Date)
                       </h3>
+                      {analytics.learningTrends.length >= 2 && (
+                        <div className="mt-3 rounded-lg border border-slate-100 bg-slate-50/60 p-3">
+                          <svg viewBox="0 0 400 110" className="h-28 w-full overflow-visible">
+                            <polyline
+                              fill="none"
+                              stroke="#4f46e5"
+                              strokeWidth="2.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              points={analytics.learningTrends
+                                .map((t, idx) => {
+                                  const x =
+                                    (idx / Math.max(1, analytics.learningTrends.length - 1)) * 360 + 20;
+                                  const y = 95 - (Math.min(100, t.avgScore) / 100) * 80;
+                                  return `${x},${y}`;
+                                })
+                                .join(' ')}
+                            />
+                            {analytics.learningTrends.map((t, idx) => {
+                              const x =
+                                (idx / Math.max(1, analytics.learningTrends.length - 1)) * 360 + 20;
+                              const y = 95 - (Math.min(100, t.avgScore) / 100) * 80;
+                              return (
+                                <g key={t.date}>
+                                  <circle cx={x} cy={y} r="4" fill="#4f46e5" />
+                                  <text
+                                    x={x}
+                                    y={y - 8}
+                                    textAnchor="middle"
+                                    className="fill-slate-600 text-[9px] font-semibold"
+                                  >
+                                    {t.avgScore}%
+                                  </text>
+                                </g>
+                              );
+                            })}
+                          </svg>
+                        </div>
+                      )}
                       <div className="mt-3 space-y-2">
                         {analytics.learningTrends.map((t) => (
                           <div key={t.date} className="flex items-center gap-3 text-xs">
