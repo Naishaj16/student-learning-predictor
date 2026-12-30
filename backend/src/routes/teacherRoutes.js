@@ -7,6 +7,7 @@ const {
   getResources,
   createResource,
   deleteResource,
+  getAnalytics,
 } = require('../controllers/teacherController');
 const {
   verifyFirebaseToken,
@@ -24,5 +25,6 @@ router.post('/attendance', recordAttendance);
 router.get('/resources', getResources);
 router.post('/resources', createResource);
 router.delete('/resources/:id', deleteResource);
+router.get('/analytics', getAnalytics);
 
 module.exports = router;

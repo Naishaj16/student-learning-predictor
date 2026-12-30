@@ -106,3 +106,13 @@ CREATE TABLE IF NOT EXISTS learning_resources (
   description TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS prediction_history (
+  id SERIAL PRIMARY KEY,
+  student_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  risk_level VARCHAR(20) NOT NULL,
+  confidence NUMERIC(5,2),
+  overall_average NUMERIC(5,2),
+  attendance_pct NUMERIC(5,2),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

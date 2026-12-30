@@ -6,8 +6,10 @@ import {
   fetchStudentSubjects,
   fetchStudentFeedback,
   submitStudentFeedback,
+  fetchPredictionHistory,
   type TopicProgressRecord,
   type TopicFeedbackRecord,
+  type PredictionHistoryItem,
 } from '../../services/studentService';
 
 export function StudentProgressPage() {
@@ -15,6 +17,7 @@ export function StudentProgressPage() {
   const [topics, setTopics] = useState<TopicProgressRecord[]>([]);
   const [subjects, setSubjects] = useState<{ id: number; code: string; name: string }[]>([]);
   const [feedbackList, setFeedbackList] = useState<TopicFeedbackRecord[]>([]);
+  const [predictionHistory, setPredictionHistory] = useState<PredictionHistoryItem[]>([]);
   const [subjectId, setSubjectId] = useState('');
   const [topicName, setTopicName] = useState('');
   const [difficultyLevel, setDifficultyLevel] = useState<'moderate' | 'high'>('high');
@@ -29,10 +32,11 @@ export function StudentProgressPage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const [progData, subjData, fbData] = await Promise.all([
+        const [progData, subjData, fbData, histData] = await Promise.all([
           fetchStudentProgress(token),
           fetchStudentSubjects(token),
           fetchStudentFeedback(token),
+          fetchPredictionHistory(token),
         ]);
         if (active) {
           setTopics(progData);
@@ -41,6 +45,7 @@ export function StudentProgressPage() {
             setSubjectId(String(subjData[0].id));
           }
           setFeedbackList(fbData);
+          setPredictionHistory(histData);
         }
       } catch (err) {
         if (active) setError((err as Error).message || 'Failed to load learning progress');
@@ -207,6 +212,46 @@ export function StudentProgressPage() {
                 <p className="mt-1 text-xs text-slate-600">{fb.comment}</p>
               </div>
             ))}
+          </div>
+        )}
+      </div>
+
+      {/* Prediction History */}
+      <div className="rounded-xl border border-slate-200 bg-white p-6">
+        <h2 className="text-base font-semibold text-slate-900">Prediction History</h2>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Track how your learning risk level changes over time.
+        </p>
+        {predictionHistory.length === 0 ? (
+          <p className="mt-3 text-sm text-slate-500">No prediction history recorded yet.</p>
+        ) : (
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-slate-50 text-xs font-medium uppercase text-slate-500">
+                <tr>
+                  <th className="px-4 py-2">Date</th>
+                  <th className="px-4 py-2">Risk Level</th>
+                  <th className="px-4 py-2">Confidence</th>
+                  <th className="px-4 py-2">Avg Score</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {predictionHistory.map((h) => (
+                  <tr key={h.id}>
+                    <td className="px-4 py-2 text-slate-600">
+                      {new Date(h.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-2 font-medium text-slate-900">{h.riskLevel}</td>
+                    <td className="px-4 py-2 text-slate-600">
+                      {h.confidence !== null ? `${Math.round(h.confidence * 100)}%` : '—'}
+                    </td>
+                    <td className="px-4 py-2 text-slate-600">
+                      {h.overallAverage !== null ? `${h.overallAverage}%` : '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

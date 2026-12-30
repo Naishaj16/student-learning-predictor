@@ -57,8 +57,63 @@ const getAllUsers = async (req, res) => {
   }
 };
 
+const getAdminOverview = async (req, res) => {
+  try {
+    const [subjectsRes, resourcesRes, countsRes] = await Promise.all([
+      pool.query('SELECT id, code, name, department, credits FROM subjects ORDER BY name ASC'),
+      pool.query(
+        `SELECT lr.id, lr.title, lr.resource_type, lr.url, lr.created_at, s.code AS subject_code
+         FROM learning_resources lr
+         JOIN subjects s ON s.id = lr.subject_id
+         ORDER BY lr.created_at DESC
+         LIMIT 20`
+      ),
+      pool.query(
+        `SELECT
+           (SELECT COUNT(*) FROM assessments) AS assessments_count,
+           (SELECT COUNT(*) FROM study_logs) AS study_logs_count,
+           (SELECT COUNT(*) FROM topic_feedback) AS feedback_count,
+           (SELECT COUNT(*) FROM learning_resources) AS resources_count`
+      ),
+    ]);
+    const c = countsRes.rows[0] || {};
+    return res.status(200).json({
+      subjects: subjectsRes.rows,
+      resources: resourcesRes.rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        resourceType: r.resource_type,
+        url: r.url,
+        subjectCode: r.subject_code,
+        createdAt: r.created_at,
+      })),
+      activity: {
+        assessments: Number(c.assessments_count || 0),
+        studyLogs: Number(c.study_logs_count || 0),
+        feedback: Number(c.feedback_count || 0),
+        resources: Number(c.resources_count || 0),
+      },
+    });
+  } catch (error) {
+    console.error('Error loading admin overview:', error.message);
+    return res.status(500).json({ error: 'Failed to load admin overview' });
+  }
+};
+
+const deleteAdminResource = async (req, res) => {
+  try {
+    await pool.query('DELETE FROM learning_resources WHERE id = $1', [Number(req.params.id)]);
+    return getAdminOverview(req, res);
+  } catch (error) {
+    console.error('Error deleting resource:', error.message);
+    return res.status(500).json({ error: 'Failed to delete resource' });
+  }
+};
+
 module.exports = {
   getPendingTeachers,
   approveTeacher,
   getAllUsers,
+  getAdminOverview,
+  deleteAdminResource,
 };

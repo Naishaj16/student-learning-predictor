@@ -167,3 +167,48 @@ export const deleteTeacherResource = async (
   if (!res.ok) throw new Error(data.error || 'Failed to delete resource');
   return data.resources;
 };
+
+export interface SubjectReport {
+  subjectCode: string;
+  subjectName: string;
+  avgScore: number | null;
+  assessmentCount: number;
+  avgAttendance: number | null;
+  flaggedTopics: number;
+}
+
+export interface LearningTrendPoint {
+  date: string;
+  avgScore: number;
+  count: number;
+}
+
+export interface ModelEvaluation {
+  modelName: string;
+  accuracy: number;
+  precision: number;
+  recall: number;
+  f1Score: number;
+  labels: string[];
+  confusionMatrix: number[][];
+}
+
+export interface TeacherAnalyticsData {
+  subjectReports: SubjectReport[];
+  learningTrends: LearningTrendPoint[];
+  predictionStats: {
+    lowRisk: number;
+    mediumRisk: number;
+    highRisk: number;
+  };
+  modelEvaluation: ModelEvaluation;
+}
+
+export const fetchTeacherAnalytics = async (idToken: string): Promise<TeacherAnalyticsData> => {
+  const res = await fetch(`${API_URL}/teacher/analytics`, {
+    headers: { Authorization: `Bearer ${idToken}` },
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load analytics');
+  return data;
+};

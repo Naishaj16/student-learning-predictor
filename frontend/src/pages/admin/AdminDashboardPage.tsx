@@ -5,12 +5,16 @@ import { useAuth } from '../../context/AuthContext';
 import {
   fetchPendingTeachers,
   approveTeacherAccount,
+  fetchAdminOverview,
+  deleteAdminResource,
   type PendingTeacher,
+  type AdminOverviewData,
 } from '../../services/adminService';
 
 export function AdminDashboardPage() {
   const { firebaseUser, userProfile, logout } = useAuth();
   const [pending, setPending] = useState<PendingTeacher[]>([]);
+  const [overview, setOverview] = useState<AdminOverviewData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -18,8 +22,12 @@ export function AdminDashboardPage() {
     if (!firebaseUser) return;
     try {
       const token = await firebaseUser.getIdToken();
-      const list = await fetchPendingTeachers(token);
+      const [list, ov] = await Promise.all([
+        fetchPendingTeachers(token),
+        fetchAdminOverview(token),
+      ]);
       setPending(list);
+      setOverview(ov);
     } catch (err) {
       setError((err as Error).message || 'Failed to load pending teachers');
     } finally {
@@ -116,6 +124,77 @@ export function AdminDashboardPage() {
             </ul>
           )}
         </div>
+
+        {overview && (
+          <div className="mt-8 space-y-6">
+            <div className="grid gap-4 sm:grid-cols-4">
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs text-slate-500">Total Assessments</p>
+                <p className="mt-1 text-2xl font-semibold text-slate-900">{overview.activity.assessments}</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs text-slate-500">Study Logs</p>
+                <p className="mt-1 text-2xl font-semibold text-slate-900">{overview.activity.studyLogs}</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs text-slate-500">Student Feedback</p>
+                <p className="mt-1 text-2xl font-semibold text-slate-900">{overview.activity.feedback}</p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-white p-4">
+                <p className="text-xs text-slate-500">Learning Resources</p>
+                <p className="mt-1 text-2xl font-semibold text-slate-900">{overview.activity.resources}</p>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <h2 className="text-base font-semibold text-slate-900">
+                Subjects ({overview.subjects.length})
+              </h2>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {overview.subjects.map((s) => (
+                  <div key={s.id} className="rounded-lg border border-slate-100 bg-slate-50 px-3.5 py-2.5 text-sm">
+                    <span className="font-semibold text-indigo-700">{s.code}</span> — {s.name}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <h2 className="text-base font-semibold text-slate-900">
+                Learning Resources ({overview.resources.length})
+              </h2>
+              {overview.resources.length === 0 ? (
+                <p className="mt-2 text-sm text-slate-500">No resources uploaded yet.</p>
+              ) : (
+                <div className="mt-3 space-y-2">
+                  {overview.resources.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between rounded-lg border border-slate-100 bg-slate-50 px-4 py-2.5 text-sm">
+                      <div>
+                        <span className="mr-2 rounded bg-indigo-50 px-2 py-0.5 text-xs font-medium uppercase text-indigo-700">
+                          {r.resourceType}
+                        </span>
+                        <span className="font-medium text-slate-900">{r.title}</span>
+                        <span className="ml-2 text-xs text-slate-500">({r.subjectCode})</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!firebaseUser) return;
+                          const token = await firebaseUser.getIdToken();
+                          const updated = await deleteAdminResource(token, r.id);
+                          setOverview(updated);
+                        }}
+                        className="text-xs font-medium text-red-600 hover:text-red-700"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

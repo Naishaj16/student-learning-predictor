@@ -3,12 +3,15 @@ import { BookOpen, ClipboardList, RotateCcw, AlertCircle, CheckCircle2 } from 'l
 import { useAuth } from '../../context/AuthContext';
 import {
   fetchStudentRecommendations,
+  fetchStudyPlan,
   type RecommendationItem,
+  type StudyPlanDay,
 } from '../../services/studentService';
 
 export function StudentRecommendationsPage() {
   const { firebaseUser } = useAuth();
   const [items, setItems] = useState<RecommendationItem[]>([]);
+  const [studyPlan, setStudyPlan] = useState<StudyPlanDay[]>([]);
   const [filter, setFilter] = useState<'all' | 'topic' | 'assessment' | 'attendance'>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,8 +22,14 @@ export function StudentRecommendationsPage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const data = await fetchStudentRecommendations(token);
-        if (active) setItems(data);
+        const [data, planData] = await Promise.all([
+          fetchStudentRecommendations(token),
+          fetchStudyPlan(token),
+        ]);
+        if (active) {
+          setItems(data);
+          setStudyPlan(planData);
+        }
       } catch (err) {
         if (active) setError((err as Error).message || 'Failed to load recommendations');
       } finally {
@@ -151,6 +160,29 @@ export function StudentRecommendationsPage() {
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {!loading && studyPlan.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-white p-6">
+          <h2 className="text-base font-semibold text-slate-900">
+            Personalized 7-Day Study Plan
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-500">
+            Generated from your weak topics and enrolled subjects.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {studyPlan.map((d) => (
+              <div key={d.day} className="rounded-lg border border-slate-100 bg-slate-50 p-3.5">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-indigo-700">{d.day}</span>
+                  <span className="text-slate-500">{d.durationMinutes} min</span>
+                </div>
+                <p className="mt-1.5 text-sm font-medium text-slate-900">{d.focus}</p>
+                <p className="mt-1 text-xs text-slate-600">{d.activity}</p>
+              </div>
+            ))}
+          </div>
         </div>
       )}
     </div>

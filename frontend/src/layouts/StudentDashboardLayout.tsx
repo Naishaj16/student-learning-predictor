@@ -14,7 +14,10 @@ import {
   Menu,
   X,
   ChevronDown,
+  Sun,
+  Moon,
 } from 'lucide-react';
+import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 
 const navItems = [
@@ -30,6 +33,7 @@ const navItems = [
 
 export function StudentDashboardLayout({ children }: { children: ReactNode }) {
   const { userProfile, firebaseUser, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -108,6 +112,18 @@ export function StudentDashboardLayout({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="border-t border-slate-200 p-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 shrink-0" />
+            ) : (
+              <Moon className="h-4 w-4 shrink-0" />
+            )}
+            <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
+          </button>
           <button
             type="button"
             onClick={handleLogout}

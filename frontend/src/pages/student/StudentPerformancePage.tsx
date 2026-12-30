@@ -1,13 +1,27 @@
 import { useEffect, useState } from 'react';
 import { BarChart3, Eye, X, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
-import { fetchStudentPerformance, type AssessmentRecord, type AssessmentType } from '../../services/studentService';
+import {
+  fetchStudentPerformance,
+  fetchStudentSubjects,
+  fetchQuizQuestions,
+  submitQuizAnswers,
+  type AssessmentRecord,
+  type AssessmentType,
+  type QuizQuestion,
+} from '../../services/studentService';
 
 export function StudentPerformancePage() {
   const { firebaseUser } = useAuth();
   const [assessments, setAssessments] = useState<AssessmentRecord[]>([]);
   const [typeFilter, setTypeFilter] = useState<'all' | AssessmentType>('all');
   const [selectedItem, setSelectedItem] = useState<AssessmentRecord | null>(null);
+  const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
+  const [quizSubjects, setQuizSubjects] = useState<{ id: number; code: string; name: string }[]>([]);
+  const [quizSubjectId, setQuizSubjectId] = useState('');
+  const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [quizResult, setQuizResult] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,8 +31,17 @@ export function StudentPerformancePage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const data = await fetchStudentPerformance(token);
-        if (active) setAssessments(data);
+        const [data, subjs, qs] = await Promise.all([
+          fetchStudentPerformance(token),
+          fetchStudentSubjects(token),
+          fetchQuizQuestions(token),
+        ]);
+        if (active) {
+          setAssessments(data);
+          setQuizSubjects(subjs);
+          if (subjs.length > 0) setQuizSubjectId(String(subjs[0].id));
+          setQuizQuestions(qs);
+        }
       } catch (err) {
         if (active) setError((err as Error).message || 'Failed to load performance');
       } finally {
@@ -72,7 +95,18 @@ export function StudentPerformancePage() {
             Detailed scores across your quizzes, assignments, and exams.
           </p>
         </div>
-        <div className="flex gap-1.5 rounded-lg border border-slate-200 bg-white p-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setQuizResult(null);
+              setQuizOpen((prev) => !prev);
+            }}
+            className="rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+          >
+            {quizOpen ? 'Close Quiz' : 'Take Practice Quiz'}
+          </button>
+          <div className="flex gap-1.5 rounded-lg border border-slate-200 bg-white p-1">
           {(['all', 'exam', 'quiz', 'assignment'] as const).map((type) => (
             <button
               key={type}
@@ -87,8 +121,83 @@ export function StudentPerformancePage() {
               {type}
             </button>
           ))}
+          </div>
         </div>
       </div>
+
+      {quizOpen && quizQuestions.length > 0 && (
+        <div className="rounded-xl border border-indigo-200 bg-white p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-semibold text-slate-900">Topic Practice Quiz</h2>
+            {quizSubjects.length > 0 && (
+              <select
+                value={quizSubjectId}
+                onChange={(e) => setQuizSubjectId(e.target.value)}
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+              >
+                {quizSubjects.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.code} — {s.name}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+          {quizResult && (
+            <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-800">
+              {quizResult}
+            </div>
+          )}
+          <div className="mt-4 space-y-4">
+            {quizQuestions.map((q, idx) => (
+              <div key={q.id} className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+                <p className="text-sm font-medium text-slate-900">
+                  {idx + 1}. {q.question}
+                </p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                  {q.options.map((opt, oIdx) => (
+                    <label
+                      key={oIdx}
+                      className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 hover:bg-indigo-50/40"
+                    >
+                      <input
+                        type="radio"
+                        name={`quiz-q-${q.id}`}
+                        checked={quizAnswers[q.id] === oIdx}
+                        onChange={() => setQuizAnswers((prev) => ({ ...prev, [q.id]: oIdx }))}
+                      />
+                      {opt}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={!quizSubjectId}
+            onClick={async () => {
+              if (!firebaseUser || !quizSubjectId) return;
+              const token = await firebaseUser.getIdToken();
+              const answers = Object.entries(quizAnswers).map(([questionId, selectedIndex]) => ({
+                questionId: Number(questionId),
+                selectedIndex,
+              }));
+              const res = await submitQuizAnswers(token, {
+                subjectId: Number(quizSubjectId),
+                title: 'Topic Practice Quiz',
+                answers,
+              });
+              setQuizResult(`Scored ${res.score}/${res.maxScore} (${res.percentage}%) — saved to your assessments!`);
+              const updated = await fetchStudentPerformance(token);
+              setAssessments(updated);
+            }}
+            className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+          >
+            Submit Quiz
+          </button>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">

@@ -10,10 +10,12 @@ import {
   fetchTeacherResources,
   createTeacherResource,
   deleteTeacherResource,
+  fetchTeacherAnalytics,
   type TeacherDashboardData,
   type TeacherSubjectOption,
   type LearningResource,
   type ResourceType,
+  type TeacherAnalyticsData,
 } from '../../services/teacherService';
 
 export function TeacherDashboardPage() {
@@ -39,6 +41,7 @@ export function TeacherDashboardPage() {
   const [resFileName, setResFileName] = useState<string | null>(null);
   const [resDesc, setResDesc] = useState('');
   const [savingResource, setSavingResource] = useState(false);
+  const [analytics, setAnalytics] = useState<TeacherAnalyticsData | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -46,15 +49,17 @@ export function TeacherDashboardPage() {
       if (!firebaseUser) return;
       try {
         const token = await firebaseUser.getIdToken();
-        const [result, subList, resList] = await Promise.all([
+        const [result, subList, resList, analyticsData] = await Promise.all([
           fetchTeacherDashboard(token),
           fetchTeacherSubjects(token),
           fetchTeacherResources(token),
+          fetchTeacherAnalytics(token),
         ]);
         if (!active) return;
         setData(result);
         setSubjects(subList);
         setResources(resList);
+        setAnalytics(analyticsData);
         if (result.students.length > 0) setStudentId(String(result.students[0].id));
         if (subList.length > 0) setSubjectId(String(subList[0].id));
       } catch (err) {
@@ -478,6 +483,208 @@ export function TeacherDashboardPage() {
                     ))}
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Reports & Analytics + Model Performance Evaluation */}
+            {analytics && (
+              <div className="space-y-6">
+                <div className="rounded-xl border border-slate-200 bg-white p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h2 className="text-base font-semibold text-slate-900">
+                        Reports &amp; Analytics
+                      </h2>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        Subject-wise performance, learning trends, and prediction statistics.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const header = 'Subject Code,Subject Name,Avg Score (%),Assessments,Avg Attendance (%),Flagged Topics\n';
+                        const rows = analytics.subjectReports
+                          .map(
+                            (r) =>
+                              `${r.subjectCode},"${r.subjectName}",${r.avgScore ?? ''},${r.assessmentCount},${r.avgAttendance ?? ''},${r.flaggedTopics}`
+                          )
+                          .join('\n');
+                        const blob = new Blob([header + rows], { type: 'text/csv;charset=utf-8;' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = 'subject-performance-report.csv';
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                    >
+                      Download CSV Report
+                    </button>
+                  </div>
+
+                  {/* Prediction Statistics */}
+                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-3.5">
+                      <p className="text-xs font-medium text-emerald-700">Low Risk Students</p>
+                      <p className="mt-1 text-xl font-semibold text-emerald-900">
+                        {analytics.predictionStats.lowRisk}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3.5">
+                      <p className="text-xs font-medium text-amber-700">Medium Risk Students</p>
+                      <p className="mt-1 text-xl font-semibold text-amber-900">
+                        {analytics.predictionStats.mediumRisk}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-red-200 bg-red-50/50 p-3.5">
+                      <p className="text-xs font-medium text-red-700">High Risk Students</p>
+                      <p className="mt-1 text-xl font-semibold text-red-900">
+                        {analytics.predictionStats.highRisk}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Subject-wise Performance Table */}
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full text-left text-sm">
+                      <thead className="bg-slate-50 text-xs font-medium uppercase text-slate-500">
+                        <tr>
+                          <th className="px-4 py-2.5">Subject</th>
+                          <th className="px-4 py-2.5">Avg Score</th>
+                          <th className="px-4 py-2.5">Assessments</th>
+                          <th className="px-4 py-2.5">Avg Attendance</th>
+                          <th className="px-4 py-2.5">Flagged Topics</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {analytics.subjectReports.map((r) => (
+                          <tr key={r.subjectCode}>
+                            <td className="px-4 py-2.5 font-medium text-slate-900">
+                              {r.subjectCode} — {r.subjectName}
+                            </td>
+                            <td className="px-4 py-2.5 text-slate-700">
+                              {r.avgScore !== null ? `${r.avgScore}%` : '—'}
+                            </td>
+                            <td className="px-4 py-2.5 text-slate-700">{r.assessmentCount}</td>
+                            <td className="px-4 py-2.5 text-slate-700">
+                              {r.avgAttendance !== null ? `${r.avgAttendance}%` : '—'}
+                            </td>
+                            <td className="px-4 py-2.5 text-slate-700">{r.flaggedTopics}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Learning Trends */}
+                  {analytics.learningTrends.length > 0 && (
+                    <div className="mt-5 border-t border-slate-100 pt-4">
+                      <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                        Learning Trends (Avg Score by Date)
+                      </h3>
+                      <div className="mt-3 space-y-2">
+                        {analytics.learningTrends.map((t) => (
+                          <div key={t.date} className="flex items-center gap-3 text-xs">
+                            <span className="w-24 shrink-0 text-slate-500">{t.date}</span>
+                            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                              <div
+                                className="h-full rounded-full bg-indigo-600"
+                                style={{ width: `${Math.min(100, t.avgScore)}%` }}
+                              />
+                            </div>
+                            <span className="w-14 text-right font-semibold text-slate-700">
+                              {t.avgScore}%
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Model Performance Evaluation */}
+                <div className="rounded-xl border border-slate-200 bg-white p-6">
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Model Performance Evaluation
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {analytics.modelEvaluation.modelName}
+                  </p>
+
+                  <div className="mt-4 grid gap-3 sm:grid-cols-4">
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+                      <p className="text-xs text-slate-500">Accuracy</p>
+                      <p className="mt-1 text-xl font-semibold text-slate-900">
+                        {Math.round(analytics.modelEvaluation.accuracy * 100)}%
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+                      <p className="text-xs text-slate-500">Precision</p>
+                      <p className="mt-1 text-xl font-semibold text-slate-900">
+                        {Math.round(analytics.modelEvaluation.precision * 100)}%
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+                      <p className="text-xs text-slate-500">Recall</p>
+                      <p className="mt-1 text-xl font-semibold text-slate-900">
+                        {Math.round(analytics.modelEvaluation.recall * 100)}%
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5">
+                      <p className="text-xs text-slate-500">F1-Score</p>
+                      <p className="mt-1 text-xl font-semibold text-slate-900">
+                        {Math.round(analytics.modelEvaluation.f1Score * 100)}%
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-5">
+                    <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      Confusion Matrix (Actual vs. Predicted)
+                    </h3>
+                    <div className="mt-2 overflow-x-auto">
+                      <table className="w-full max-w-lg border-collapse text-center text-xs">
+                        <thead>
+                          <tr>
+                            <th className="border border-slate-200 bg-slate-50 px-3 py-2 text-left text-slate-500">
+                              Actual \ Predicted
+                            </th>
+                            {analytics.modelEvaluation.labels.map((lbl) => (
+                              <th
+                                key={lbl}
+                                className="border border-slate-200 bg-slate-50 px-3 py-2 font-semibold text-slate-700"
+                              >
+                                {lbl}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {analytics.modelEvaluation.confusionMatrix.map((row, rIdx) => (
+                            <tr key={analytics.modelEvaluation.labels[rIdx]}>
+                              <td className="border border-slate-200 bg-slate-50 px-3 py-2 text-left font-semibold text-slate-700">
+                                {analytics.modelEvaluation.labels[rIdx]}
+                              </td>
+                              {row.map((val, cIdx) => (
+                                <td
+                                  key={cIdx}
+                                  className={`border border-slate-200 px-3 py-2 font-semibold ${
+                                    rIdx === cIdx
+                                      ? 'bg-indigo-50 text-indigo-700'
+                                      : 'bg-white text-slate-600'
+                                  }`}
+                                >
+                                  {val}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 

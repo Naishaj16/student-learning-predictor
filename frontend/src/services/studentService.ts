@@ -281,3 +281,61 @@ export const fetchStudentResources = async (
   if (!res.ok) throw new Error(data.error || 'Failed to load learning resources');
   return data.resources;
 };
+
+export interface PredictionHistoryItem {
+  id: number;
+  riskLevel: string;
+  confidence: number | null;
+  overallAverage: number | null;
+  attendancePct: number | null;
+  createdAt: string;
+}
+
+export const fetchPredictionHistory = async (idToken: string): Promise<PredictionHistoryItem[]> => {
+  const res = await fetch(`${API_URL}/student/prediction-history`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load prediction history');
+  return data.history;
+};
+
+export interface StudyPlanDay {
+  day: string;
+  focus: string;
+  durationMinutes: number;
+  activity: string;
+  priority: string;
+}
+
+export const fetchStudyPlan = async (idToken: string): Promise<StudyPlanDay[]> => {
+  const res = await fetch(`${API_URL}/student/study-plan`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load study plan');
+  return data.plan;
+};
+
+export interface QuizQuestion {
+  id: number;
+  question: string;
+  options: string[];
+}
+
+export const fetchQuizQuestions = async (idToken: string): Promise<QuizQuestion[]> => {
+  const res = await fetch(`${API_URL}/student/quiz`, { headers: authHeaders(idToken) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to load quiz');
+  return data.questions;
+};
+
+export const submitQuizAnswers = async (
+  idToken: string,
+  payload: { subjectId: number; title: string; answers: { questionId: number; selectedIndex: number }[] }
+): Promise<{ score: number; maxScore: number; correct: number; total: number; percentage: number }> => {
+  const res = await fetch(`${API_URL}/student/quiz`, {
+    method: 'POST',
+    headers: { ...authHeaders(idToken), 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to submit quiz');
+  return data;
+};

@@ -372,6 +372,157 @@ const getStudentResources = async (req, res) => {
   }
 };
 
+const getPredictionHistory = async (req, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, risk_level, confidence, overall_average, attendance_pct, created_at
+       FROM prediction_history
+       WHERE student_id = $1
+       ORDER BY created_at DESC, id DESC
+       LIMIT 15`,
+      [req.user.id]
+    );
+    return res.status(200).json({
+      history: rows.map((r) => ({
+        id: r.id,
+        riskLevel: r.risk_level,
+        confidence: r.confidence !== null ? Number(r.confidence) : null,
+        overallAverage: r.overall_average !== null ? Number(r.overall_average) : null,
+        attendancePct: r.attendance_pct !== null ? Number(r.attendance_pct) : null,
+        createdAt: r.created_at,
+      })),
+    });
+  } catch (error) {
+    console.error('Error loading prediction history:', error.message);
+    return res.status(500).json({ error: 'Failed to load prediction history' });
+  }
+};
+
+const getStudyPlan = async (req, res) => {
+  try {
+    const [topics, assessments, subjects] = await Promise.all([
+      getStudentTopicProgress(req.user.id),
+      getStudentAssessments(req.user.id),
+      getStudentSubjects(req.user.id),
+    ]);
+
+    const weakTopics = topics.filter((t) => t.needsAttention || t.progressPercent < 60);
+    const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    const plan = days.map((day, idx) => {
+      if (weakTopics.length > 0) {
+        const topic = weakTopics[idx % weakTopics.length];
+        return {
+          day,
+          focus: `${topic.subjectCode}: ${topic.topicName}`,
+          durationMinutes: idx >= 5 ? 45 : 60,
+          activity:
+            idx % 2 === 0
+              ? `Review core concepts & solve 5 practice problems on ${topic.topicName}`
+              : `Active recall & mini-quiz on ${topic.topicName}`,
+          priority: topic.progressPercent < 45 ? 'High' : 'Medium',
+        };
+      }
+      if (subjects.length > 0) {
+        const sub = subjects[idx % subjects.length];
+        return {
+          day,
+          focus: `${sub.code}: ${sub.name}`,
+          durationMinutes: 45,
+          activity: `Revise lecture notes and complete practice exercises for ${sub.name}`,
+          priority: 'Normal',
+        };
+      }
+      return {
+        day,
+        focus: 'General Revision',
+        durationMinutes: 30,
+        activity: 'Review recent notes and organize study schedule',
+        priority: 'Normal',
+      };
+    });
+
+    return res.status(200).json({ plan, assessmentCount: assessments.length });
+  } catch (error) {
+    console.error('Error generating study plan:', error.message);
+    return res.status(500).json({ error: 'Failed to generate study plan' });
+  }
+};
+
+const QUIZ_BANK = [
+  {
+    id: 1,
+    question: 'Which data structure uses LIFO (Last-In, First-Out) ordering?',
+    options: ['Queue', 'Stack', 'Linked List', 'Binary Tree'],
+    answerIndex: 1,
+  },
+  {
+    id: 2,
+    question: 'What is the time complexity of binary search on a sorted array of size n?',
+    options: ['O(n)', 'O(log n)', 'O(n log n)', 'O(1)'],
+    answerIndex: 1,
+  },
+  {
+    id: 3,
+    question: 'In relational databases, which SQL clause filters grouped rows?',
+    options: ['WHERE', 'ORDER BY', 'HAVING', 'GROUP BY'],
+    answerIndex: 2,
+  },
+  {
+    id: 4,
+    question: 'Which metric balances both Precision and Recall?',
+    options: ['Accuracy', 'F1-Score', 'Support', 'Variance'],
+    answerIndex: 1,
+  },
+  {
+    id: 5,
+    question: 'In HTTP, which status code indicates a resource was successfully created?',
+    options: ['200', '201', '400', '404'],
+    answerIndex: 1,
+  },
+];
+
+const getQuizQuestions = async (req, res) => {
+  return res.status(200).json({
+    questions: QUIZ_BANK.map(({ id, question, options }) => ({ id, question, options })),
+  });
+};
+
+const submitQuiz = async (req, res) => {
+  try {
+    const { subjectId, title, answers } = req.body || {};
+    if (!subjectId || !Array.isArray(answers)) {
+      return res.status(400).json({ error: 'subjectId and answers array are required' });
+    }
+    let correct = 0;
+    for (const q of QUIZ_BANK) {
+      const chosen = answers.find((a) => Number(a.questionId) === q.id);
+      if (chosen && Number(chosen.selectedIndex) === q.answerIndex) {
+        correct += 1;
+      }
+    }
+    const maxScore = QUIZ_BANK.length * 10;
+    const score = correct * 10;
+
+    await pool.query(
+      `INSERT INTO assessments (student_id, subject_id, title, assessment_type, score, max_score)
+       VALUES ($1, $2, $3, 'quiz', $4, $5)`,
+      [req.user.id, Number(subjectId), (title || 'Topic Practice Quiz').trim(), score, maxScore]
+    );
+
+    return res.status(201).json({
+      score,
+      maxScore,
+      correct,
+      total: QUIZ_BANK.length,
+      percentage: Math.round((score / maxScore) * 1000) / 10,
+    });
+  } catch (error) {
+    console.error('Error submitting quiz:', error.message);
+    return res.status(500).json({ error: 'Failed to submit quiz' });
+  }
+};
+
 module.exports = {
   getProfile,
   updateProfile,
@@ -388,4 +539,8 @@ module.exports = {
   getFeedback,
   createFeedback,
   getStudentResources,
+  getPredictionHistory,
+  getStudyPlan,
+  getQuizQuestions,
+  submitQuiz,
 };
