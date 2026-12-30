@@ -28,6 +28,14 @@ const {
 
 const router = express.Router();
 
+// TEMP DEBUG: remove after diagnosing Vercel requireRole error
+console.log('DEBUG studentRoutes', {
+  requireRole: typeof requireRole,
+  verifyFirebaseToken: typeof verifyFirebaseToken,
+  loadUserProfile: typeof loadUserProfile,
+  middlewareKeys: Object.keys(require('../middleware/authMiddleware')),
+});
+
 // All student routes require valid Firebase auth, loaded PostgreSQL user, and 'student' role
 router.use(verifyFirebaseToken, loadUserProfile, requireRole('student'));
 
