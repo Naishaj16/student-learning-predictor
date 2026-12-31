@@ -67,8 +67,6 @@ const requireRole = (...allowedRoles) => {
   };
 };
 
-module.exports = {
-  verifyFirebaseToken,
-  loadUserProfile,
-  requireRole,
-};
+exports.verifyFirebaseToken = verifyFirebaseToken;
+exports.loadUserProfile = loadUserProfile;
+exports.requireRole = requireRole;
